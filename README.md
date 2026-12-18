@@ -5,7 +5,7 @@ Customers browse a filterable catalogue, review products, build a cart and wishl
 place orders. Administrators manage the catalogue, fulfil orders, and monitor revenue and
 stock from a chart-driven dashboard.
 
-**Stack:** ASP.NET Core Web API (net10.0) · Entity Framework Core 10 · SQL Server 2022 ·
+**Stack:** ASP.NET Core Web API (net10.0) · Entity Framework Core 10 · SQLite / SQL Server ·
 React + Vite + TypeScript · Tailwind CSS · shadcn/ui · JWT auth
 
 - Design document: [`docs/superpowers/specs/2026-12-18-perfume-store-design.md`](docs/superpowers/specs/2026-12-18-perfume-store-design.md)
@@ -37,29 +37,49 @@ React + Vite + TypeScript · Tailwind CSS · shadcn/ui · JWT auth
 |---|---|---|
 | .NET SDK | 10.0+ | `dotnet --list-sdks` |
 | Node.js | 20+ | `node -v` |
-| Docker | running engine | `docker info` |
 
-> **macOS note:** installing the `docker` CLI alone is not enough — you need a running
-> engine. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or
-> Colima / OrbStack) and make sure `docker info` succeeds before starting the database.
+**No database server to install.** Local development runs on SQLite, which ships with the
+EF Core provider — there is nothing to start and nothing to configure.
+
+---
+
+## Database providers
+
+The brief requires **SQL Server**, but SQL Server has no native macOS build — Microsoft ships
+it only as a Linux container or a Windows install. So the project supports both providers and
+picks one from configuration:
+
+| Provider | Used for | Needs |
+|---|---|---|
+| **Sqlite** (default) | Day-to-day development on any machine | nothing |
+| **SqlServer** | Final build, submission and the Part 2 demo | SQL Server Express (Windows) or Azure SQL |
+
+The C# model is identical for both. Each provider has its own migration set under
+`Data/Migrations/<Provider>/`, because EF Core cannot keep two providers' migrations under a
+single context.
+
+Switch providers in `appsettings.json`:
+
+```jsonc
+"Database": { "Provider": "Sqlite" }      // or "SqlServer"
+```
+
+> **One caveat, already handled:** SQLite has no decimal type, and EF Core would otherwise
+> store prices as TEXT — making `ORDER BY Price` sort lexicographically, so 9.00 would land
+> after 100.00. `AppDbContext` maps decimals to REAL on SQLite only, keeping comparisons
+> numeric. Money stays `decimal` in C#; only the storage type changes.
+
+### Before submission
+
+Switch `Database:Provider` to `SqlServer`, point the `SqlServer` connection string at a real
+instance, and run the demo against it at least once. The SQL Server migration set is already
+generated and committed — nothing needs regenerating.
 
 ---
 
 ## Running the backend
 
-### 1. Start SQL Server
-
-```bash
-docker compose up -d
-```
-
-Wait until the container reports healthy:
-
-```bash
-docker compose ps
-```
-
-### 2. Set the JWT signing key
+### 1. Set the JWT signing key
 
 `appsettings.json` ships with an obvious development placeholder. Replace it locally:
 
@@ -71,16 +91,17 @@ dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
 
 The application refuses to start if `Jwt:Key` is missing or shorter than 32 characters.
 
-### 3. Run the API
+### 2. Run the API
 
 ```bash
 cd backend
 dotnet run --project PerfumeStore.Api
 ```
 
-On startup it applies migrations and seeds the database automatically. Then open:
+On startup it creates `perfumestore.db`, applies migrations, and seeds the database. Then open
+the **Swagger UI** at the `/swagger` path on the port printed in the console.
 
-- **Swagger UI** — <http://localhost:5xxx/swagger> (the port is printed in the console)
+To reset to a clean database, delete `backend/PerfumeStore.Api/perfumestore.db` and run again.
 
 ### Seeded accounts
 
@@ -131,11 +152,22 @@ Enforced at the database level:
 
 ### Migration commands
 
+A model change needs **both** migration sets regenerated, or the two providers drift apart:
+
 ```bash
 cd backend
-dotnet dotnet-ef migrations add <Name> --project PerfumeStore.Api --output-dir Data/Migrations
-dotnet dotnet-ef database update --project PerfumeStore.Api
-dotnet dotnet-ef migrations script --project PerfumeStore.Api   # preview the SQL
+
+dotnet dotnet-ef migrations add <Name> --project PerfumeStore.Api \
+  --context SqliteAppDbContext    --output-dir Data/Migrations/Sqlite
+
+dotnet dotnet-ef migrations add <Name> --project PerfumeStore.Api \
+  --context SqlServerAppDbContext --output-dir Data/Migrations/SqlServer
+```
+
+Preview the SQL without a database:
+
+```bash
+dotnet dotnet-ef migrations script --project PerfumeStore.Api --context SqlServerAppDbContext
 ```
 
 ---

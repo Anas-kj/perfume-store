@@ -33,7 +33,6 @@ frontend/src/
 ├── features/auth/                 # login, register, AuthContext
 └── features/admin/                # user & role management
 
-docker-compose.yml
 README.md
 ```
 
@@ -56,7 +55,8 @@ README.md
       6 reviews, 15 back-dated orders
 - [x] `ExceptionMiddleware` → RFC 7807 `ProblemDetails`
 - [x] `JwtTokenService` with a `ClaimTypes.Role` claim
-- [x] `docker-compose.yml` for SQL Server 2022
+- [x] Dual provider: SQLite for local development, SQL Server for submission,
+      selected by `Database:Provider`, with a migration set for each
 - [ ] **`frontend/src/types/api.ts`** — lands with the frontend scaffold
 
 ### Phase 1 — Auth API ✅ complete
@@ -96,6 +96,9 @@ README.md
 
 - [ ] README verified on a teammate's clean machine
 - [ ] `Jwt:Key` moved to user-secrets; no real secret committed
+- [ ] **Switch `Database:Provider` to `SqlServer`** and run the full demo against a
+      real SQL Server instance at least once before the presentation. The brief
+      requires SQL Server; SQLite is a local-development convenience only.
 
 ---
 

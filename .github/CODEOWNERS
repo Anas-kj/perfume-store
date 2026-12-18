@@ -22,7 +22,6 @@
 /frontend/src/routes/                        @member1
 /frontend/src/lib/api.ts                     @member1
 /frontend/src/components/layout/             @member1
-/docker-compose.yml                          @member1
 /README.md                                   @member1
 
 # ---- Member 2 ----

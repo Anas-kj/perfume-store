@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -35,8 +36,31 @@ var corsOrigins = builder.Configuration
 
 // ---------------------------------------------------------------- services
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+// Provider is chosen by configuration so the team can develop on SQLite (no server to
+// install, works on macOS) and submit/demo on SQL Server, which the brief requires.
+// Each provider has its own migration set under Data/Migrations/<Provider>.
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "Sqlite";
+
+switch (databaseProvider.ToLowerInvariant())
+{
+    case "sqlserver":
+        builder.Services.AddDbContext<SqlServerAppDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServer")));
+        builder.Services.AddScoped<AppDbContext>(sp =>
+            sp.GetRequiredService<SqlServerAppDbContext>());
+        break;
+
+    case "sqlite":
+        builder.Services.AddDbContext<SqliteAppDbContext>(options =>
+            options.UseSqlite(builder.Configuration.GetConnectionString("Sqlite")));
+        builder.Services.AddScoped<AppDbContext>(sp =>
+            sp.GetRequiredService<SqliteAppDbContext>());
+        break;
+
+    default:
+        throw new InvalidOperationException(
+            $"Unknown Database:Provider '{databaseProvider}'. Use 'Sqlite' or 'SqlServer'.");
+}
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -56,7 +80,20 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
-        var problem = new ValidationProblemDetails(context.ModelState)
+        // ModelState keys come through as the C# property name ("Email"), while domain
+        // exceptions raise camelCase keys ("email"). Normalising here means the frontend
+        // has exactly one casing convention to map onto its form fields.
+        var errors = context.ModelState
+            .Where(entry => entry.Value is { Errors.Count: > 0 })
+            .ToDictionary(
+                entry => JsonNamingPolicy.CamelCase.ConvertName(entry.Key),
+                entry => entry.Value!.Errors
+                    .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage)
+                        ? "This value is not valid."
+                        : e.ErrorMessage)
+                    .ToArray());
+
+        var problem = new ValidationProblemDetails(errors)
         {
             Status = StatusCodes.Status400BadRequest,
             Title = "Validation failed",
@@ -151,13 +188,13 @@ await using (var scope = app.Services.CreateAsyncScope())
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-    logger.LogInformation("Applying database migrations...");
+    logger.LogInformation("Applying {Provider} migrations...", databaseProvider);
     await db.Database.MigrateAsync();
 
     logger.LogInformation("Seeding database...");
     await DbSeeder.SeedAsync(db, hasher);
 
-    logger.LogInformation("Database ready.");
+    logger.LogInformation("Database ready ({Provider}).", databaseProvider);
 }
 
 app.Run();

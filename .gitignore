@@ -32,3 +32,8 @@ Thumbs.db
 # in its name ("bin\Debug"), which the bin/ rule above does not match.
 *bin\Debug*
 *obj\Debug*
+
+# ---- Local SQLite development database ----
+*.db
+*.db-shm
+*.db-wal

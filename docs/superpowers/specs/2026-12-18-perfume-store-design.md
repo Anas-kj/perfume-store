@@ -51,7 +51,7 @@ Fixed by the course brief:
 |---|---|
 | Backend | ASP.NET Core Web API (net10.0) |
 | ORM | Entity Framework Core 10 (code-first + migrations) |
-| Database | SQL Server 2022 (Docker, `mcr.microsoft.com/mssql/server:2022-latest`) |
+| Database | SQL Server (submission/demo) · SQLite (local development) |
 | Frontend | React 19 + React Router + Axios |
 | Auth | JWT bearer tokens with role claims |
 
@@ -66,6 +66,17 @@ Team additions (Tailwind is listed as optional in the brief; the rest are not re
 | Charts | Recharts | What `shadcn/ui`'s chart component wraps |
 | Forms | react-hook-form + zod | Frontend validation feeding shadcn `Form` |
 | Toasts | sonner | User-friendly error feedback |
+
+> **Note on the database:** SQL Server has no native macOS build — Microsoft ships it only
+> as a Linux container or a Windows install, and the team's development machine is an Intel
+> Mac without a container engine. The project therefore supports **two providers selected by
+> configuration**: SQLite for day-to-day development (nothing to install, works everywhere the
+> team works) and SQL Server for the final build, submission, and Part 2 demo, which is what
+> the brief requires. The C# model is identical; each provider carries its own migration set
+> under `Data/Migrations/<Provider>/`, because EF Core cannot hold two providers' migrations
+> under one context. One provider-specific adjustment is needed: SQLite has no decimal type,
+> so `AppDbContext` maps decimals to REAL on SQLite only — otherwise EF Core stores them as
+> TEXT and `ORDER BY Price` sorts lexicographically, placing 9.00 after 100.00.
 
 > **Note on ".NET Framework":** .NET Framework is Windows-only and is not the brief's
 > requirement. The brief mandates **ASP.NET Core**, which is what this project uses.
@@ -98,7 +109,6 @@ Shared concerns that cannot be sliced — entities, `DbContext`, JWT, error midd
 
 ```
 perfume-store/
-├── docker-compose.yml                  # SQL Server 2022
 ├── README.md                           # setup + run instructions
 ├── .github/CODEOWNERS                  # path → member ownership
 ├── backend/
@@ -425,7 +435,7 @@ change to a shared file requires agreement from all three.
 
 | Phase | Work |
 |---|---|
-| 0 | Scaffold, Docker SQL Server, shared contract, migration, seed |
+| 0 | Scaffold, shared contract, migrations (both providers), seed |
 | 1 | Auth end-to-end (M1) · Catalog CRUD API (M2) · Cart + Order API (M3) |
 | 2 | Admin users UI (M1) · Catalog + detail pages (M2) · Cart, checkout, orders UI (M3) |
 | 3 | Reviews (M2) · Dashboards + charts (M3) · Role guards polish (M1) |
