@@ -102,7 +102,7 @@ perfume-store/
 ├── README.md                           # setup + run instructions
 ├── .github/CODEOWNERS                  # path → member ownership
 ├── backend/
-│   ├── PerfumeStore.sln
+│   ├── PerfumeStore.slnx
 │   └── PerfumeStore.Api/
 │       ├── Domain/                     # 9 entities + enums        [M1]
 │       ├── Data/
