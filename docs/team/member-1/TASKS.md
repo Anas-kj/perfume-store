@@ -94,11 +94,13 @@ README.md
 
 ### Phase 5 — Submission
 
-- [ ] README verified on a teammate's clean machine
+- [ ] README verified on a teammate's clean machine (checked from a fresh clone on
+      24 December; still needs a run on someone else's computer)
 - [x] `Jwt:Key` moved to user-secrets; no real secret committed
-- [ ] **Switch `Database:Provider` to `SqlServer`** and run the full demo against a
+- [x] **Switch `Database:Provider` to `SqlServer`** and run the full demo against a
       real SQL Server instance at least once before the presentation. The brief
       requires SQL Server; SQLite is a local-development convenience only.
+      All three demo scripts passed on SQL Server 2022 on 24 December.
 
 ---
 
