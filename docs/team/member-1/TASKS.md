@@ -95,7 +95,7 @@ README.md
 ### Phase 5 — Submission
 
 - [ ] README verified on a teammate's clean machine
-- [ ] `Jwt:Key` moved to user-secrets; no real secret committed
+- [x] `Jwt:Key` moved to user-secrets; no real secret committed
 - [ ] **Switch `Database:Provider` to `SqlServer`** and run the full demo against a
       real SQL Server instance at least once before the presentation. The brief
       requires SQL Server; SQLite is a local-development convenience only.

@@ -79,17 +79,18 @@ generated and committed — nothing needs regenerating.
 
 ## Running the backend
 
-### 1. Set the JWT signing key
+### 1. Set your own JWT signing key
 
-`appsettings.json` ships with an obvious development placeholder. Replace it locally:
+Optional on your own machine: `appsettings.Development.json` holds a shared placeholder, so a
+fresh clone runs straight away. To use a private key instead, stored outside the repository:
 
 ```bash
 cd backend/PerfumeStore.Api
-dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
 ```
 
-The application refuses to start if `Jwt:Key` is missing or shorter than 32 characters.
+Outside development there is no placeholder. Set the `Jwt__Key` environment variable, or the
+application refuses to start.
 
 ### 2. Run the API
 

@@ -114,12 +114,11 @@ Run `dotnet test backend/PerfumeStore.slnx` from the root and `npm run build` fr
 1. As a customer, add two perfumes to the cart. Show the navbar count update.
 2. Change a quantity → show the subtotal and shipping recalculate, and that crossing 300
    makes shipping free.
-3. **Validation:** try to order more than the stock on hand → the error names the exact
-   number remaining. Say that this is checked **again** at checkout, because stock can sell
-   out between adding to the cart and paying.
-   *Pick a perfume whose stock is under 50 and ask for stock+2.* Asking for 99 trips the
-   `[Range(1, 50)]` annotation first and you get "Quantity must be between 1 and 50"
-   instead of the stock message — correct behaviour, wrong sentence for this demo.
+3. **Validation:** open a low-stock perfume such as *Dahn Al Oudh* (4 left), raise the
+   quantity to the maximum and add it to the cart, then press **Add to cart** again → the
+   message names the exact number remaining. The + button stops at the stock on hand, and the
+   API checks it independently. Say that it is checked **again** at checkout, because stock can
+   sell out between adding to the cart and paying.
 4. Check out with a 3-character address → inline error. Fix it and place the order.
 5. Show the order detail page and order number.
 6. **Open the database** (or `GET /api/orders/{id}`) and show the row was persisted — the
