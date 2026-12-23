@@ -57,33 +57,32 @@ frontend/src/features/catalog/
       same user, rating constrained to 1–5
 - [x] `DELETE /api/reviews/{id}` — owner or Admin only
 
-### Phase 3 — Storefront UI
+### Phase 3 — Storefront UI ✅ complete
 
-- [ ] `HomePage` — hero, featured perfumes, category tiles, brand strip
-- [ ] `CatalogPage` — responsive grid + `FilterSidebar` (brand, category, price, concentration,
+- [x] `HomePage` — hero, featured perfumes, category tiles, brand strip
+- [x] `CatalogPage` — responsive grid + `FilterSidebar` (brand, category, price, concentration,
       sort), pagination, empty state, loading skeletons
-- [ ] Filters reflected in the URL query string, so a filtered view can be shared and
+- [x] Filters reflected in the URL query string, so a filtered view can be shared and
       the back button behaves
-- [ ] `PerfumeDetailPage` — gallery, notes, price, stock badge, add-to-cart
+- [x] `PerfumeDetailPage` — gallery, notes, price, stock badge, add-to-cart
       (calls M3's endpoint), average rating
-- [ ] Debounce the search input (~300 ms) so typing doesn't fire a request per keystroke
+- [x] Debounce the search input (~300 ms) so typing doesn't fire a request per keystroke
 
-### Phase 4 — Reviews UI & Admin
+### Phase 4 — Reviews UI & Admin ✅ complete
 
-- [ ] `ReviewList` with `StarRating`
-- [ ] `ReviewForm` — hidden when the user has already reviewed; shows the 409 message inline
+- [x] `ReviewList` with `StarRating`
+- [x] `ReviewForm` — hidden when the user has already reviewed; shows the 409 message inline
       if they somehow submit twice
-- [ ] Admin → Perfumes: table, create/edit dialog (brand + category selects, price, volume,
+- [x] Admin → Perfumes: table, create/edit dialog (brand + category selects, price, volume,
       concentration, stock, image URL), soft-delete with confirmation
-- [ ] Admin → Brands and Categories: table + create/edit dialog; surface the 409 as a clear
+- [x] Admin → Brands and Categories: table + create/edit dialog; surface the 409 as a clear
       message naming how many perfumes block the delete
 
 ### Phase 5 — Submission
 
-- [ ] **Replace the placeholder images.** The seeder uses
-      `https://picsum.photos/seed/<slug>/600/800`, which returns unrelated stock photos.
-      Swap in real perfume photography before the presentation — this is the single most
-      visible polish item in the demo and feeds the Visual Aids marks.
+- [ ] **Add real product photos.** Only the two Amouage perfumes have one; the rest show a
+      drawn bottle. Put files in `frontend/public/products/` and set each perfume's image link
+      in Admin → Perfumes. This is the single most visible polish item in the demo.
 
 ---
 

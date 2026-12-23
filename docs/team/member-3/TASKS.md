@@ -67,36 +67,45 @@ frontend/src/features/
 
 ### Phase 3 — Cart & Checkout UI
 
-- [ ] `CartDrawer` in the navbar with a live item count
-- [ ] `CartPage` — quantity steppers, line totals, remove, subtotal, shipping, total
-- [ ] Disable the quantity stepper at `StockQty`, with the reason shown
-- [ ] `CheckoutPage` — shipping address form (`zod`, 10–500 chars), order summary,
+- [x] `CartDrawer` in the navbar with a live item count
+- [x] `CartPage` — quantity steppers, line totals, remove, subtotal, shipping, total
+- [x] Disable the quantity stepper at `StockQty`, with the reason shown
+- [x] `CheckoutPage` — shipping address form (`zod`, 10–500 chars), order summary,
       place-order button with a pending state that cannot be double-submitted
-- [ ] On success → redirect to the order detail page
-- [ ] `OrderHistoryPage` and `OrderDetailPage` with a status timeline
-- [ ] `WishlistPage` with move-to-cart
+- [x] On success → redirect to the order detail page
+- [x] `OrderHistoryPage` and `OrderDetailPage` with a status timeline
+- [x] `WishlistPage` with move-to-cart
 
 ### Phase 4 — Dashboards (**the 15 marks**)
 
-- [ ] `CustomerDashboard`: 4 stat tiles + spend-over-6-months **line chart** + recent orders
-- [ ] `AdminDashboard`:
-  - [ ] Stat tiles — revenue this month, all-time, total orders, customers
-  - [ ] **Revenue by month** — bar chart
-  - [ ] **Orders by status** — donut chart
-  - [ ] **Top 5 sellers** — horizontal bar chart
-  - [ ] **Low stock** — table, highlighting anything under 10
-- [ ] Admin → Orders: table, status filter, status-change dropdown honouring the state machine
-- [ ] Load `recharts` and read the `dataviz` guidance before choosing chart colours
-- [ ] Every chart needs an empty state — never render an axis with no series
+- [x] `CustomerDashboard`: 4 stat tiles + spend-over-6-months **line chart** + recent orders
+- [x] `AdminDashboard`:
+  - [x] Stat tiles — revenue this month, all-time, total orders, customers
+  - [x] **Revenue by month** — bar chart
+  - [x] **Orders by status** — donut chart
+  - [x] **Top 5 sellers** — horizontal bar chart
+  - [x] **Low stock** — table, highlighting anything under 10
+- [x] Admin → Orders: table, status filter, status-change dropdown honouring the state machine
+- [x] Recharts with [data visualisation colour guidance](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/):
+      single-colour series, stable status colours and text equivalents.
+- [x] Every chart needs an empty state — never render an axis with no series
 
 ### Phase 5 — Tests
 
-- [ ] xUnit on `OrderService` against an EF Core in-memory context:
-  - [ ] subtotal and shipping are calculated correctly either side of the 300 threshold
-  - [ ] stock is decremented by exactly the ordered quantity
-  - [ ] checkout with quantity > stock throws and writes **nothing**
-  - [ ] cancelling restores stock
-  - [ ] an invalid transition (Delivered → Pending) is rejected
+- [x] xUnit on `OrderService` against an EF Core context using SQLite in memory:
+  - [x] subtotal and shipping are calculated correctly either side of the 300 threshold
+  - [x] stock is decremented by exactly the ordered quantity
+  - [x] checkout with quantity > stock throws and writes **nothing**
+  - [x] cancelling restores stock
+  - [x] an invalid transition (Delivered → Pending) is rejected
+
+## Run this slice
+
+From the repository root, run `dotnet run --project backend/PerfumeStore.Api --launch-profile http`.
+In a second terminal, run `npm ci` and `npm run dev` from `frontend/`.
+Open <http://localhost:5173> and sign in with a seeded account from the root README.
+The default API URL is `http://localhost:5282/api`; set `VITE_API_URL` to override it.
+Run `dotnet test backend/PerfumeStore.slnx` from the root and `npm run build` from `frontend/`.
 
 ---
 

@@ -57,7 +57,7 @@ README.md
 - [x] `JwtTokenService` with a `ClaimTypes.Role` claim
 - [x] Dual provider: SQLite for local development, SQL Server for submission,
       selected by `Database:Provider`, with a migration set for each
-- [ ] **`frontend/src/types/api.ts`** — lands with the frontend scaffold
+- [x] **`frontend/src/types/api.ts`**
 
 ### Phase 1 — Auth API ✅ complete
 
@@ -70,27 +70,27 @@ README.md
 - [x] `DELETE /api/users/{id}` — Admin only
 - [x] Swagger "Authorize" button wired to the bearer scheme
 
-### Phase 2 — Frontend scaffold (**you unblock M2 and M3 here — do this first**)
+### Phase 2 — Frontend scaffold ✅ complete
 
-- [ ] `npm create vite@latest frontend -- --template react-ts`
-- [ ] Tailwind CSS v4 + `shadcn init`
-- [ ] React Router with a layout route
-- [ ] `lib/api.ts`: axios instance, `baseURL` from `VITE_API_URL`, request interceptor
+- [x] `npm create vite@latest frontend -- --template react-ts`
+- [x] Tailwind CSS v4 (own components in `components/ui/` instead of shadcn)
+- [x] React Router with a layout route
+- [x] `lib/api.ts`: axios instance, `baseURL` from `VITE_API_URL`, request interceptor
       attaching `Authorization: Bearer <token>`, response interceptor clearing the token
       and redirecting on 401
-- [ ] `normalizeApiError()` turning `ProblemDetails` into `{ message, fieldErrors }`
-- [ ] `AuthContext` — `user`, `login()`, `register()`, `logout()`, `isAdmin`
-- [ ] `ProtectedRoute` and `RoleRoute`
-- [ ] `types/api.ts` from §5 of the design doc
-- [ ] Navbar reflecting auth state; admin links hidden for non-admins
-- [ ] **Tell M2 and M3 the moment this is merged**
+- [x] `normalizeApiError()` turning `ProblemDetails` into `{ message, fieldErrors }`
+- [x] `AuthContext` — `user`, `login()`, `register()`, `logout()`, `isAdmin`
+- [x] `ProtectedRoute` and `RoleRoute`
+- [x] `types/api.ts` from §5 of the design doc
+- [x] Navbar reflecting auth state; admin links hidden for non-admins
+- [x] **Tell M2 and M3 the moment this is merged**
 
-### Phase 3 — Auth UI
+### Phase 3 — Auth UI ✅ complete
 
-- [ ] Login page — `react-hook-form` + `zod`, server field errors mapped back into the form
-- [ ] Register page — same, with password confirmation
-- [ ] Admin → Users table: list, change role, delete
-- [ ] 403 Forbidden and 404 Not Found pages
+- [x] Login page — `react-hook-form` + `zod`, server field errors mapped back into the form
+- [x] Register page — same, with password confirmation
+- [x] Admin → Users table: list, change role, delete
+- [x] 403 Forbidden and 404 Not Found pages
 
 ### Phase 5 — Submission
 

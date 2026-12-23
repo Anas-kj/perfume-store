@@ -6,7 +6,7 @@ place orders. Administrators manage the catalogue, fulfil orders, and monitor re
 stock from a chart-driven dashboard.
 
 **Stack:** ASP.NET Core Web API (net10.0) · Entity Framework Core 10 · SQLite / SQL Server ·
-React + Vite + TypeScript · Tailwind CSS · shadcn/ui · JWT auth
+React + Vite + TypeScript · Tailwind CSS · TanStack Query · Recharts · JWT auth
 
 - Design document: [`docs/superpowers/specs/2026-12-18-perfume-store-design.md`](docs/superpowers/specs/2026-12-18-perfume-store-design.md)
 - Task distribution: [`docs/team/TASK-DISTRIBUTION.md`](docs/team/TASK-DISTRIBUTION.md)
@@ -26,8 +26,8 @@ React + Vite + TypeScript · Tailwind CSS · shadcn/ui · JWT auth
 | Catalog & Reviews API | ✅ Complete |
 | Cart, Wishlist, Orders API | ✅ Complete |
 | Dashboard API | ✅ Complete |
-| React frontend | 🚧 Landing + login UI built (no API wiring yet) |
-| Unit tests | ⏳ Not started |
+| React frontend (store, account, admin) | ✅ Complete, wired to the API |
+| Unit tests (`OrderService`) | ✅ Complete |
 
 ---
 
@@ -129,11 +129,27 @@ npm install
 npm run dev
 ```
 
-Two pages are built so far — the storefront landing page (`/`) and login / register
-(`/login`). Both are **UI only**: product, brand and review data come from `src/data/`, and
-the login form calls a stub in `src/lib/auth.ts` that sends nothing anywhere. Wiring these to
-the API is still Member 1's Phase 2 task — see
-[`docs/team/member-1/TASKS.md`](docs/team/member-1/TASKS.md).
+Start the API first, then open <http://localhost:5173>. The frontend calls
+`http://localhost:5282/api`; set `VITE_API_URL` to point it somewhere else.
+
+| Area | Pages |
+|---|---|
+| Store | `/`, `/perfumes` (search, filters, sorting), `/perfumes/:slug` (details, reviews) |
+| Customer | `/login`, `/cart`, `/checkout`, `/account`, `/account/orders`, `/account/wishlist` |
+| Admin | `/admin`, `/admin/orders`, `/admin/perfumes`, `/admin/brands`, `/admin/categories`, `/admin/users` |
+
+Product photos go in `frontend/public/products/`. Set a perfume's image link to
+`/products/<file>` in the admin area; perfumes without a photo show a drawn bottle.
+
+> **Seed data changed on 24 December** (two Amouage perfumes added, random placeholder photos
+> removed). Delete `backend/PerfumeStore.Api/perfumestore.db` once to pick it up.
+
+## Running the tests
+
+```bash
+cd backend
+dotnet test PerfumeStore.slnx
+```
 
 ---
 
@@ -193,7 +209,7 @@ All routes are prefixed `/api`. 🔒 = authenticated, 👑 = Admin only.
 | Categories | `GET /categories`, `GET /categories/{id}` · 👑 `POST`, `PUT`, `DELETE` |
 | Perfumes | `GET /perfumes`, `GET /perfumes/{slug}` · 👑 `POST`, `PUT`, `DELETE` |
 | Reviews | `GET /perfumes/{id}/reviews` · 🔒 `POST` · 🔒 `DELETE /reviews/{id}` |
-| Cart | 🔒 `GET /cart`, `POST /cart/items`, `PUT /cart/items/{id}`, `DELETE /cart/items/{id}` |
+| Cart | 🔒 `GET /cart`, `DELETE /cart`, `POST /cart/items`, `PUT /cart/items/{id}`, `DELETE /cart/items/{id}`, `POST /cart/from-wishlist/{perfumeId}` |
 | Wishlist | 🔒 `GET /wishlist`, `POST /wishlist`, `DELETE /wishlist/{perfumeId}` |
 | Orders | 🔒 `POST /orders`, `GET /orders`, `GET /orders/{id}` · 👑 `GET /orders/all`, `PUT /orders/{id}/status` |
 | Dashboard | 🔒 `GET /dashboard/customer` · 👑 `GET /dashboard/admin` |
