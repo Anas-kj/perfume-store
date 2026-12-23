@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Data;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -62,7 +61,7 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         AddCartItemRequest request, CancellationToken ct)
     {
         var userId = currentUser.RequireId();
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await using var tx = await db.Database.BeginStockTransactionAsync(ct);
         await AddToCartAsync(userId, request.PerfumeId, request.Quantity, ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -73,7 +72,7 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
     public async Task<ActionResult<CartDto>> MoveFromWishlist(int perfumeId, CancellationToken ct)
     {
         var userId = currentUser.RequireId();
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await using var tx = await db.Database.BeginStockTransactionAsync(ct);
         var item = await db.WishlistItems
             .FirstOrDefaultAsync(w => w.UserId == userId && w.PerfumeId == perfumeId, ct)
             ?? throw new NotFoundException("That perfume is not in your wishlist.");

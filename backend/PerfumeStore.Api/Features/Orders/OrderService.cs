@@ -1,4 +1,3 @@
-using System.Data;
 using Microsoft.EntityFrameworkCore;
 using PerfumeStore.Api.Common.Errors;
 using PerfumeStore.Api.Data;
@@ -32,9 +31,7 @@ public class OrderService(AppDbContext db)
             throw new DomainValidationException("shippingAddress", "Shipping address must be 10-500 characters.");
 
         // Protect the stock read as well as the write when two customers check out together.
-        await using var tx = db.Database.IsRelational()
-            ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
-            : null;
+        await using var tx = await db.Database.BeginStockTransactionAsync(ct);
 
         var cartItems = await db.CartItems
             .Include(c => c.Perfume)
@@ -93,8 +90,7 @@ public class OrderService(AppDbContext db)
         db.CartItems.RemoveRange(cartItems);
 
         await db.SaveChangesAsync(ct);
-        if (tx is not null)
-            await tx.CommitAsync(ct);
+        await tx.CommitAsync(ct);
 
         return order.Id;
     }
@@ -124,9 +120,7 @@ public class OrderService(AppDbContext db)
     /// <summary>Cancelling returns reserved stock to the catalogue.</summary>
     public async Task UpdateStatusAsync(int orderId, OrderStatus status, CancellationToken ct)
     {
-        await using var tx = db.Database.IsRelational()
-            ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
-            : null;
+        await using var tx = await db.Database.BeginStockTransactionAsync(ct);
 
         var order = await db.Orders
             .Include(o => o.Items)
@@ -151,8 +145,7 @@ public class OrderService(AppDbContext db)
 
         order.Status = status;
         await db.SaveChangesAsync(ct);
-        if (tx is not null)
-            await tx.CommitAsync(ct);
+        await tx.CommitAsync(ct);
     }
 
     private async Task<string> NextOrderNumberAsync(CancellationToken ct)
