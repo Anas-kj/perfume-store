@@ -3,40 +3,49 @@ import { Button } from '../ui/Button'
 import { Eyebrow } from '../ui/SectionHeading'
 import { ProductVisual } from '../ui/ProductVisual'
 import { cn } from '../../lib/cn'
-import { productById } from '../../data/products'
 
 type Slide = {
   eyebrow: string
   titleLines: [string, string]
   body: string
-  /** The product shown alongside the copy; supplies the bottle colour and label. */
-  productId: string
+  /** The perfume shown alongside the copy. Slug must match the seeded catalogue. */
+  product: { id: number; name: string; slug: string; imageUrl: string | null }
 }
 
 const SLIDES: Slide[] = [
   {
-    eyebrow: 'NEW · THE AMBER EDIT',
+    eyebrow: 'NEW · AMOUAGE GUIDANCE 46',
     titleLines: ['Scents that stay', 'long after you leave.'],
-    body: 'Long-lasting Arabian and designer-inspired perfumes, bukhoor and home fragrances — blended for warm days and long nights.',
-    productId: 'amber-dusk',
+    body: 'Long-lasting Arabian perfumes, attars and gift sets — blended for warm days and long nights.',
+    product: {
+      id: 0,
+      name: 'Guidance 46',
+      slug: 'guidance-46',
+      imageUrl: '/products/amouage-guidance-46.webp',
+    },
   },
   {
-    eyebrow: 'BEST SELLER · NOIR SAFFRON',
-    titleLines: ['Warm spice,', 'worn like a signature.'],
-    body: 'Saffron and leather over a slow-burning amber base — a bold evening scent that holds from dinner through to the drive home.',
-    productId: 'noir-saffron',
+    eyebrow: 'NEW · AMOUAGE OUTLANDS',
+    titleLines: ['Warm resin,', 'worn like a signature.'],
+    body: 'A resinous evening scent from the Omani house, in its signature domed bottle.',
+    product: {
+      id: 1,
+      name: 'Outlands',
+      slug: 'outlands',
+      imageUrl: '/products/amouage-outlands.jpeg',
+    },
   },
   {
-    eyebrow: 'NEW · VELVET OUD',
+    eyebrow: 'LATTAFA · KHAMRAH',
     titleLines: ['Oud, softened', 'for the evening.'],
-    body: 'A deep, smoky oud rounded out with plum and vanilla — our most-requested extrait, bottled at 80 ml.',
-    productId: 'velvet-oud',
+    body: 'Date liqueur, cinnamon and praline over oud and benzoin.',
+    product: { id: 2, name: 'Khamrah', slug: 'khamrah', imageUrl: null },
   },
   {
-    eyebrow: 'TRENDING · ROSE MAJLIS',
+    eyebrow: 'ARABIAN OUD · ROSE TAIFI',
     titleLines: ['Rose, the way', 'a majlis remembers it.'],
-    body: 'Turkish rose over sweet oud and musk — light enough for the day, warm enough to stay past midnight.',
-    productId: 'rose-majlis',
+    body: 'Single-origin Taif rose, harvested by hand.',
+    product: { id: 3, name: 'Rose Taifi', slug: 'rose-taifi', imageUrl: null },
   },
 ]
 
@@ -45,7 +54,7 @@ const SLIDE_INTERVAL_MS = 6000
 export function Hero() {
   const [index, setIndex] = useState(0)
   const slide = SLIDES[index]
-  const product = productById(slide.productId)
+  const { product } = slide
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -76,9 +85,9 @@ export function Hero() {
           <p className="max-w-copy text-body-lg text-muted">{slide.body}</p>
 
           <div className="mt-2 flex flex-wrap gap-[14px]">
-            <Button href="#bestsellers">Explore the collection</Button>
-            <Button href="#spotlight" variant="secondary">
-              Find your scent
+            <Button to="/perfumes">Explore the collection</Button>
+            <Button to={`/perfumes/${product.slug}`} variant="secondary">
+              Discover {product.name}
             </Button>
           </div>
 
@@ -87,7 +96,7 @@ export function Hero() {
               const active = slideIndex === index
               return (
                 <button
-                  key={item.productId}
+                  key={item.product.slug}
                   type="button"
                   onClick={() => setIndex(slideIndex)}
                   aria-label={`Show slide ${slideIndex + 1} of ${SLIDES.length}`}

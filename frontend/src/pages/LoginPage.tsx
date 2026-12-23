@@ -1,13 +1,14 @@
-import { useEffect, useId, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Logo } from '../components/ui/Logo'
 import { ProductVisual } from '../components/ui/ProductVisual'
-import { ProviderIcon } from '../components/ui/icons'
-import { login, register as registerAccount, PREVIEW_NOTICE } from '../lib/auth'
-import { productById } from '../data/products'
+import { Field } from '../components/ui/Field'
+import { INPUT_CLASSES } from '../components/ui/styles'
+import { useAuth } from '../features/auth/useAuth'
+import { applyApiErrors } from '../lib/api'
 import { cn } from '../lib/cn'
 
 type Mode = 'login' | 'register'
@@ -15,23 +16,27 @@ type Mode = 'login' | 'register'
 const schema = z
   .object({
     mode: z.enum(['login', 'register']),
-    name: z.string(),
+    fullName: z.string(),
     email: z
       .string()
       .min(1, 'Email address is required')
       .pipe(z.email('Enter a valid email address')),
-    phone: z.string(),
     password: z.string().min(8, 'Password must be at least 8 characters'),
+    confirmPassword: z.string(),
     remember: z.boolean(),
-    subscribe: z.boolean(),
   })
   .superRefine((values, ctx) => {
     if (values.mode !== 'register') return
-    if (!values.name.trim()) {
-      ctx.addIssue({ code: 'custom', path: ['name'], message: 'Full name is required' })
+    const nameLength = values.fullName.trim().length
+    if (nameLength < 2 || nameLength > 120) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['fullName'],
+        message: 'Full name must be 2–120 characters',
+      })
     }
-    if (!values.phone.trim()) {
-      ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Phone number is required' })
+    if (values.confirmPassword !== values.password) {
+      ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: 'Passwords do not match' })
     }
   })
 
@@ -50,10 +55,13 @@ const COPY: Record<Mode, { heading: string; subline: string; cta: string }> = {
   },
 }
 
-const PANEL_BOTTLE = productById('amber-dusk')
+const PANEL_BOTTLE = {
+  id: 0,
+  name: 'Guidance 46',
+  imageUrl: '/products/amouage-guidance-46.webp',
+}
 
-const INPUT_CLASSES =
-  'h-[50px] w-full rounded-field border border-line-strong bg-ivory px-4 text-[15px] text-ink outline-none'
+const EMPTY_FORM = { fullName: '', email: '', password: '', confirmPassword: '', remember: false }
 
 export default function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -61,7 +69,9 @@ export default function LoginPage() {
 
   const [mode, setMode] = useState<Mode>(initialMode)
   const [showPassword, setShowPassword] = useState(false)
-  const [status, setStatus] = useState<string | null>(null)
+
+  const { user, login, register: registerAccount } = useAuth()
+  const from = (useLocation().state as { from?: string } | null)?.from
 
   const isRegister = mode === 'register'
   const copy = COPY[mode]
@@ -70,19 +80,12 @@ export default function LoginPage() {
     register,
     handleSubmit,
     setValue,
+    setError,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      mode: initialMode,
-      name: '',
-      email: '',
-      phone: '',
-      password: '',
-      remember: false,
-      subscribe: false,
-    },
+    defaultValues: { mode: initialMode, ...EMPTY_FORM },
   })
 
   // Keep the validation branch and the URL in step with the visible tab.
@@ -93,37 +96,27 @@ export default function LoginPage() {
   const switchMode = (next: Mode) => {
     if (next === mode) return
     setMode(next)
-    setStatus(null)
-    reset({
-      mode: next,
-      name: '',
-      email: '',
-      phone: '',
-      password: '',
-      remember: false,
-      subscribe: false,
+    reset({ mode: next, ...EMPTY_FORM })
+    setSearchParams(next === 'register' ? { mode: 'register' } : {}, {
+      replace: true,
+      state: { from },
     })
-    setSearchParams(next === 'register' ? { mode: 'register' } : {}, { replace: true })
   }
 
-  const onSubmit = async (values: FormValues) => {
-    if (values.mode === 'register') {
-      await registerAccount({
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        password: values.password,
-        subscribe: values.subscribe,
-      })
-    } else {
-      await login({
-        email: values.email,
-        password: values.password,
-        remember: values.remember,
-      })
+  const onSubmit = async ({ email, password, ...values }: FormValues) => {
+    try {
+      if (values.mode === 'register') {
+        await registerAccount({ fullName: values.fullName, email, password })
+      } else {
+        await login({ email, password, remember: values.remember })
+      }
+    } catch (error) {
+      applyApiErrors(error, setError, ['fullName', 'email', 'password'])
     }
-    setStatus(PREVIEW_NOTICE)
   }
+
+  // Covers both a fresh login and opening this page while already signed in.
+  if (user) return <Navigate to={from ?? (user.role === 'Admin' ? '/admin' : '/')} replace />
 
   return (
     <div className="flex min-h-screen flex-col-reverse lg:flex-row">
@@ -141,8 +134,7 @@ export default function LoginPage() {
             Your scent wardrobe, saved.
           </h2>
           <p className="text-body text-muted">
-            Track orders, keep a wishlist and get early access to restocks and members-only
-            offers.
+            Track your orders, keep a wishlist and pick up your cart on any device.
           </p>
         </div>
       </aside>
@@ -186,7 +178,7 @@ export default function LoginPage() {
             <input type="hidden" {...register('mode')} />
 
             {isRegister && (
-              <Field label="Full name" error={errors.name?.message}>
+              <Field label="Full name" error={errors.fullName?.message}>
                 {(ids) => (
                   <input
                     type="text"
@@ -194,7 +186,7 @@ export default function LoginPage() {
                     placeholder="Your name"
                     className={INPUT_CLASSES}
                     {...ids}
-                    {...register('name')}
+                    {...register('fullName')}
                   />
                 )}
               </Field>
@@ -212,21 +204,6 @@ export default function LoginPage() {
                 />
               )}
             </Field>
-
-            {isRegister && (
-              <Field label="Phone number" error={errors.phone?.message}>
-                {(ids) => (
-                  <input
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+60 12-345 6789"
-                    className={INPUT_CLASSES}
-                    {...ids}
-                    {...register('phone')}
-                  />
-                )}
-              </Field>
-            )}
 
             <Field label="Password" error={errors.password?.message}>
               {(ids) => (
@@ -252,30 +229,35 @@ export default function LoginPage() {
             </Field>
 
             {!isRegister && (
-              <div className="flex flex-wrap items-center justify-between gap-[10px] text-[14px]">
-                <label className="flex min-h-[44px] items-center gap-[10px] text-ink">
-                  <input
-                    type="checkbox"
-                    className="h-[18px] w-[18px] accent-ink"
-                    {...register('remember')}
-                  />
-                  Remember me
-                </label>
-                <a href="#forgot-password" className="font-medium text-gold-text">
-                  Forgot password?
-                </a>
-              </div>
+              <label className="flex min-h-[44px] items-center gap-[10px] text-[14px] text-ink">
+                <input
+                  type="checkbox"
+                  className="h-[18px] w-[18px] accent-ink"
+                  {...register('remember')}
+                />
+                Remember me
+              </label>
             )}
 
             {isRegister && (
-              <label className="flex items-start gap-[10px] text-[14px] leading-relaxed text-ink">
-                <input
-                  type="checkbox"
-                  className="mt-[2px] h-[18px] w-[18px] accent-ink"
-                  {...register('subscribe')}
-                />
-                Send me news on new arrivals and offers
-              </label>
+              <Field label="Confirm password" error={errors.confirmPassword?.message}>
+                {(ids) => (
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    className={INPUT_CLASSES}
+                    {...ids}
+                    {...register('confirmPassword')}
+                  />
+                )}
+              </Field>
+            )}
+
+            {errors.root && (
+              <p role="alert" className="text-[13px] text-error">
+                {errors.root.message}
+              </p>
             )}
 
             <button
@@ -285,30 +267,7 @@ export default function LoginPage() {
             >
               {copy.cta}
             </button>
-
-            {status && (
-              <p
-                role="status"
-                className="rounded-field bg-ivory px-4 py-3 text-[13px] text-ink"
-              >
-                {status}
-              </p>
-            )}
           </form>
-
-          <div className="flex items-center gap-[14px] text-[13px] text-muted">
-            <span className="h-px flex-1 bg-line-strong" />
-            or
-            <span className="h-px flex-1 bg-line-strong" />
-          </div>
-
-          <button
-            type="button"
-            className="flex h-[52px] w-full items-center justify-center gap-[10px] rounded-full border border-line-strong bg-white text-[15px] font-medium text-ink"
-          >
-            <ProviderIcon />
-            Continue with Google
-          </button>
 
           <p className="text-center text-[14px] text-muted">
             {isRegister ? 'Already have an account?' : 'New here?'}{' '}
@@ -322,39 +281,6 @@ export default function LoginPage() {
           </p>
         </div>
       </main>
-    </div>
-  )
-}
-
-type FieldIds = { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }
-
-/** Label + control + inline error, wired together with ids. */
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string
-  error?: string
-  children: (ids: FieldIds) => React.ReactNode
-}) {
-  const id = useId()
-  const errorId = `${id}-error`
-
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-[13px] font-medium">
-        {label}
-      </label>
-      {children({
-        id,
-        ...(error ? { 'aria-describedby': errorId, 'aria-invalid': true as const } : {}),
-      })}
-      {error && (
-        <p id={errorId} className="text-[13px] text-error">
-          {error}
-        </p>
-      )}
     </div>
   )
 }

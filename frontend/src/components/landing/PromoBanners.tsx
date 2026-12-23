@@ -3,19 +3,19 @@ import { Button } from '../ui/Button'
 const BANNERS = [
   {
     eyebrow: 'SIGNATURE COLLECTION',
-    title: 'Save 30–50%',
-    body: 'On selected eau de parfums, while stocks last.',
-    cta: 'Shop sale',
-    href: '#bestsellers',
+    title: 'The oud edit',
+    body: 'Resinous agarwood, from everyday blends to aged extraits.',
+    cta: 'Shop oud',
+    to: '/perfumes?category=oud',
     panel: 'bg-promo-gold',
     eyebrowColor: 'text-promo-gold-ink',
   },
   {
-    eyebrow: 'LIMITED-TIME GIFT SETS',
-    title: 'His & Hers sets',
-    body: 'Two full-size bottles, gift-boxed and ready to give.',
+    eyebrow: 'READY TO GIVE',
+    title: 'Gift sets',
+    body: 'Curated collections, boxed and ready to give.',
     cta: 'Shop gift sets',
-    href: '#bestsellers',
+    to: '/perfumes?category=gift-sets',
     panel: 'bg-promo-rose',
     eyebrowColor: 'text-promo-rose-ink',
   },
@@ -23,7 +23,7 @@ const BANNERS = [
 
 export function PromoBanners() {
   return (
-    <section className="px-[5%] pb-section" aria-label="Current offers">
+    <section className="px-[5%] pb-section" aria-label="Featured collections">
       <div className="mx-auto grid max-w-content grid-cols-[repeat(auto-fit,minmax(min(360px,100%),1fr))] gap-6">
         {BANNERS.map((banner) => (
           <div
@@ -39,7 +39,7 @@ export function PromoBanners() {
               {banner.title}
             </span>
             <span className="text-[15px]">{banner.body}</span>
-            <Button href={banner.href} size="md" className="mt-[10px] h-12 self-start">
+            <Button to={banner.to} size="md" className="mt-[10px] h-12 self-start">
               {banner.cta}
             </Button>
           </div>

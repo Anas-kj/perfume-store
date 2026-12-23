@@ -9,11 +9,11 @@ const VALUES = [
   },
   {
     title: 'Fast delivery',
-    body: 'Ships nationwide from our store, with tracking on every order.',
+    body: 'Ships nationwide from our store, and you can follow each order from your account.',
   },
   {
-    title: 'Easy returns',
-    body: 'Unopened items can be returned within [X] days, no questions asked.',
+    title: 'Real reviews',
+    body: 'Ratings come from customers with an account, one review per perfume.',
   },
 ]
 

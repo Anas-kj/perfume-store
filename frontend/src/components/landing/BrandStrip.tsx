@@ -1,36 +1,40 @@
-import { brands } from '../../data/brands'
+import { Link } from 'react-router-dom'
+import { useBrands } from '../../features/catalog/api'
 import { Eyebrow } from '../ui/SectionHeading'
 
 export function BrandStrip() {
+  const brands = useBrands().data ?? []
+
   return (
     <section id="brands" className="border-b border-line bg-white px-[5%] py-strip">
       <div className="mx-auto flex max-w-content flex-col gap-7">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <Eyebrow>OUR BRANDS</Eyebrow>
-          <a href="#brands" className="text-[14px] font-medium text-gold-text hover:underline">
-            View all brands →
-          </a>
+          <Link to="/perfumes" className="text-[14px] font-medium text-gold-text hover:underline">
+            Shop all brands →
+          </Link>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-4">
+        <div className="grid min-h-24 grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-4">
           {brands.map((brand) => (
-            <a
-              key={brand.name}
-              href={brand.href}
-              aria-label={brand.name}
-              className="flex h-24 items-center justify-center overflow-hidden rounded-brand border border-line bg-ivory p-[18px]"
+            <Link
+              key={brand.id}
+              to={`/perfumes?brand=${brand.slug}`}
+              className="flex h-24 items-center justify-center overflow-hidden rounded-brand border border-line bg-ivory p-[18px] text-center transition-colors hover:border-outline"
             >
-              {brand.logoSrc ? (
+              {brand.logoUrl ? (
                 <img
-                  src={brand.logoSrc}
+                  src={brand.logoUrl}
                   alt={brand.name}
                   loading="lazy"
                   className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <span className="text-[12px] text-subtle">Brand logo</span>
+                <span className="font-display text-[22px] font-semibold leading-tight">
+                  {brand.name}
+                </span>
               )}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

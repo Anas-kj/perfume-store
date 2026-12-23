@@ -1,31 +1,30 @@
-import { reviews } from '../../data/reviews'
+import { Link } from 'react-router-dom'
+import { useTopReviews } from '../../features/catalog/api'
 import { SectionHeading } from '../ui/SectionHeading'
-import { StarIcon } from '../ui/icons'
+import { StarRating } from '../ui/StarRating'
 
 export function Reviews() {
+  const reviews = useTopReviews()
+  if (reviews.length === 0) return null
+
   return (
     <section className="bg-cream px-[5%] py-section" aria-label="Customer reviews">
       <div className="mx-auto flex max-w-content flex-col gap-10">
-        <SectionHeading eyebrow="CUSTOMERS SAY" title="Reviews from verified buyers" />
+        <SectionHeading eyebrow="CUSTOMERS SAY" title="Reviews from our customers" />
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
-          {reviews.map((review, index) => (
+          {reviews.map(({ review, perfume }) => (
             <figure
-              key={`${review.product}-${index}`}
+              key={review.id}
               className="flex flex-col gap-4 rounded-card border border-line bg-white p-7"
             >
-              <span
-                role="img"
-                aria-label={`${review.rating} out of 5 stars`}
-                className="flex gap-[3px] text-gold-text"
-              >
-                {Array.from({ length: review.rating }, (_, star) => (
-                  <StarIcon key={star} />
-                ))}
-              </span>
-              <blockquote className="text-body text-ink">{review.text}</blockquote>
+              <StarRating rating={review.rating} />
+              <blockquote className="flex-1 break-words text-body text-ink">{review.comment}</blockquote>
               <figcaption className="text-[13px] text-muted">
-                {review.name} · Verified buyer · {review.product}
+                {review.userName} ·{' '}
+                <Link to={`/perfumes/${perfume.slug}`} className="hover:text-gold-text">
+                  {perfume.name}
+                </Link>
               </figcaption>
             </figure>
           ))}

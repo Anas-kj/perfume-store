@@ -1,23 +1,31 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '../ui/Logo'
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from '../ui/icons'
 import { cn } from '../../lib/cn'
+import { firstName } from '../../lib/format'
+import { useAuth } from '../../features/auth/useAuth'
+import { useCart } from '../../features/cart/api'
+import { CartDrawer } from '../../features/cart/CartDrawer'
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#top', active: true },
-  { label: 'Collections', href: '#collections' },
-  { label: 'Our brands', href: '#brands' },
-  { label: 'Best sellers', href: '#bestsellers' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', to: '/' },
+  { label: 'Shop', to: '/perfumes' },
+  { label: 'Collections', to: '/#collections' },
+  { label: 'Our brands', to: '/#brands' },
+  { label: 'About', to: '/#about' },
+  { label: 'Contact', to: '#contact' },
 ]
 
 const ICON_BUTTON = 'grid h-11 w-11 place-items-center rounded-full'
 
 export function Header() {
-  const [language, setLanguage] = useState<'EN' | 'BM'>('EN')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const { user, isAdmin } = useAuth()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const itemCount = useCart().data?.totalQuantity ?? 0
 
   useEffect(() => {
     if (!menuOpen) return
@@ -47,75 +55,93 @@ export function Header() {
 
         <nav aria-label="Main" className="hidden flex-wrap gap-[22px] text-[14px] md:flex">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
-              aria-current={link.active ? 'page' : undefined}
+              to={link.to}
+              aria-current={link.to === pathname ? 'page' : undefined}
               className={cn(
                 'py-2 transition-colors hover:text-ink',
-                link.active ? 'font-medium text-ink' : 'text-muted',
+                link.to === pathname ? 'font-medium text-ink' : 'text-muted',
               )}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex w-full flex-wrap items-center justify-between gap-[10px] md:w-auto md:justify-end">
           <SearchField />
 
-          <button
-            type="button"
-            onClick={() => setLanguage((current) => (current === 'EN' ? 'BM' : 'EN'))}
-            aria-label={`Language: ${language}. Switch to ${language === 'EN' ? 'BM' : 'EN'}`}
-            className="h-10 min-w-[52px] rounded-full border border-line-strong bg-white px-3 text-[12px] font-semibold text-ink"
+          <Link
+            to="/account/wishlist"
+            aria-label="Wishlist"
+            className={cn(ICON_BUTTON, 'text-ink')}
           >
-            {language}
-          </button>
-
-          <a href="#wishlist" aria-label="Wishlist" className={cn(ICON_BUTTON, 'text-ink')}>
             <HeartIcon />
-          </a>
+          </Link>
 
           <Link
-            to="/login"
+            to={!user ? '/login' : isAdmin ? '/admin' : '/account'}
             className="flex h-11 items-center gap-2 px-[6px] text-[14px] text-ink"
           >
             <UserIcon />
-            <span className="hidden sm:inline">Login / Register</span>
-            <span className="sr-only sm:hidden">Login / Register</span>
+            <span className="sr-only sm:not-sr-only">
+              {!user ? 'Login / Register' : isAdmin ? 'Admin' : firstName(user.fullName)}
+            </span>
           </Link>
 
-          <a
-            href="#cart"
-            aria-label="Cart, 0 items"
-            className={cn(ICON_BUTTON, 'bg-gold-soft text-ink')}
+          <button
+            type="button"
+            onClick={() => (user ? setCartOpen(true) : navigate('/login', { state: { from: '/cart' } }))}
+            aria-label={`Cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+            className={cn(ICON_BUTTON, 'relative bg-gold-soft text-ink')}
           >
             <BagIcon />
-          </a>
+            {itemCount > 0 && (
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-semibold text-ivory">
+                {itemCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
       <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} />
+      {cartOpen && user && <CartDrawer onClose={() => setCartOpen(false)} />}
     </header>
   )
 }
 
 function SearchField() {
+  const navigate = useNavigate()
+
   return (
-    <label className="flex h-10 w-full items-center gap-2 rounded-full border border-line-strong bg-ivory px-[14px] sm:w-auto">
-      <SearchIcon size={16} className="text-muted" />
-      <span className="sr-only">Search products</span>
-      <input
-        type="search"
-        placeholder="I'm looking for…"
-        className="w-full bg-transparent text-[13px] text-ink outline-none sm:w-[120px]"
-      />
-    </label>
+    <form
+      role="search"
+      className="w-full sm:w-auto"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const term = String(new FormData(event.currentTarget).get('q')).trim()
+        event.currentTarget.reset()
+        navigate(term ? `/perfumes?q=${encodeURIComponent(term)}` : '/perfumes')
+      }}
+    >
+      <label className="flex h-10 items-center gap-2 rounded-full border border-line-strong bg-ivory px-[14px]">
+        <SearchIcon size={16} className="text-muted" />
+        <span className="sr-only">Search products</span>
+        <input
+          type="search"
+          name="q"
+          placeholder="I'm looking for…"
+          className="w-full bg-transparent text-[13px] text-ink outline-none sm:w-[120px]"
+        />
+      </label>
+    </form>
   )
 }
 
 function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { pathname } = useLocation()
   if (!open) return null
 
   return (
@@ -143,18 +169,18 @@ function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
         <nav aria-label="Main" className="flex flex-col">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
+              to={link.to}
               onClick={onClose}
-              aria-current={link.active ? 'page' : undefined}
+              aria-current={link.to === pathname ? 'page' : undefined}
               className={cn(
                 'flex min-h-[44px] items-center border-b border-line text-[15px]',
-                link.active ? 'font-medium text-ink' : 'text-muted',
+                link.to === pathname ? 'font-medium text-ink' : 'text-muted',
               )}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>

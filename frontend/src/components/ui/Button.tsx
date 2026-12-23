@@ -30,6 +30,7 @@ type ButtonProps = {
   onClick?: () => void
   disabled?: boolean
   'aria-label'?: string
+  'aria-expanded'?: boolean
 }
 
 export function Button({

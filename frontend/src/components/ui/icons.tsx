@@ -88,16 +88,6 @@ export function CloseIcon(props: IconProps) {
   )
 }
 
-/** Generic provider mark — deliberately not Google's logo. */
-export function ProviderIcon(props: IconProps) {
-  return (
-    <Icon size={18} strokeWidth={1.8} {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 12h8" />
-    </Icon>
-  )
-}
-
 export function StarIcon(props: IconProps) {
   return (
     <Icon size={16} strokeWidth={1} fill="currentColor" {...props}>
