@@ -31,7 +31,7 @@ export function Footer() {
           <div className="flex max-w-intro flex-1 basis-[320px] flex-col gap-4">
             <Logo />
             <p className="text-[14px] leading-relaxed text-muted">
-              Long-lasting Arabian perfumes, attars and gift sets, sent across Malaysia.
+              Fine perfumes from the world’s great houses, sent across Malaysia.
             </p>
           </div>
 
@@ -48,9 +48,9 @@ export function Footer() {
 
           <div className="flex max-w-[240px] flex-col gap-3 text-[14px] text-muted">
             <span className={COLUMN_TITLE}>Visit us</span>
-            <span>[Store address]</span>
-            <span>[Phone number]</span>
-            <span>[Email address]</span>
+            <span>1 Jalan Contoh, 50000 Kuala Lumpur</span>
+            <span>+60 3-0000 0000</span>
+            <span>hello@maisonsaffra.example</span>
           </div>
         </div>
 

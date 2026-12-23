@@ -77,42 +77,35 @@ public static class DbSeeder
 
     private static List<Brand> SeedBrands() =>
     [
-        new() { Name = "Al Haramain", Slug = "al-haramain", Country = "United Arab Emirates",
-                Description = "Heritage Emirati house known for deep, resinous oud compositions." },
-        new() { Name = "Lattafa", Slug = "lattafa", Country = "United Arab Emirates",
-                Description = "Modern Dubai perfumer blending Western structure with Arabian depth." },
-        new() { Name = "Swiss Arabian", Slug = "swiss-arabian", Country = "United Arab Emirates",
-                Description = "One of the oldest perfume houses in the Gulf, founded in 1974." },
-        new() { Name = "Rasasi", Slug = "rasasi", Country = "United Arab Emirates",
-                Description = "Contemporary Emirati label with a strong attar tradition." },
-        new() { Name = "Ajmal", Slug = "ajmal", Country = "United Arab Emirates",
-                Description = "Family house specialising in pure oud distillation since 1951." },
-        new() { Name = "Arabian Oud", Slug = "arabian-oud", Country = "Saudi Arabia",
-                Description = "Riyadh-based house and the largest oud retailer in the region." },
         new() { Name = "Amouage", Slug = "amouage", Country = "Oman",
-                Description = "Omani high-perfumery house founded in Muscat in 1983." }
+                LogoUrl = "/brands/amouage.svg",
+                Description = "Omani high-perfumery house founded in Muscat in 1983, built around frankincense." },
+        new() { Name = "Creed", Slug = "creed", Country = "France",
+                LogoUrl = "/brands/creed.svg",
+                Description = "A family name in fragrance since 1760, known for bright, polished signatures." },
+        new() { Name = "Parfums de Marly", Slug = "parfums-de-marly", Country = "France",
+                Description = "Parisian house inspired by the court of Louis XV and its love of perfume." },
+        new() { Name = "Kilian", Slug = "kilian", Country = "France",
+                LogoUrl = "/brands/kilian.svg",
+                Description = "Rich, indulgent Parisian perfumes founded by Kilian Hennessy." },
+        new() { Name = "Byredo", Slug = "byredo", Country = "Sweden",
+                LogoUrl = "/brands/byredo.svg",
+                Description = "Pared-back Stockholm perfumery founded in 2006 by Ben Gorham." }
     ];
 
     private static List<Category> SeedCategories() =>
     [
-        new() { Name = "Oud", Slug = "oud",
-                Description = "Resinous agarwood compositions — the signature of Arabian perfumery." },
+        new() { Name = "Amber & Spice", Slug = "amber-spice",
+                Description = "Warm resins, vanilla and spice for cooler evenings." },
         new() { Name = "Floral", Slug = "floral",
                 Description = "Rose, jasmine and orange blossom at the centre." },
-        new() { Name = "Musk", Slug = "musk",
-                Description = "Soft, skin-close white musks and powdery blends." },
-        new() { Name = "Attar", Slug = "attar",
-                Description = "Traditional alcohol-free concentrated oils." },
-        new() { Name = "Gift Sets", Slug = "gift-sets",
-                Description = "Curated multi-piece collections presented in gift packaging." }
+        new() { Name = "Fresh", Slug = "fresh",
+                Description = "Citrus, fruit and herbs that stay light in the heat." },
+        new() { Name = "Incense", Slug = "incense",
+                Description = "Frankincense and myrrh — the soul of Arabian perfumery." },
+        new() { Name = "Woody", Slug = "woody",
+                Description = "Sandalwood, cedar and vetiver, dry and grounding." }
     ];
-
-    /// <summary>Product photos served from <c>frontend/public/products</c>.</summary>
-    private static readonly Dictionary<string, string> Photos = new()
-    {
-        ["Guidance 46"] = "/products/amouage-guidance-46.webp",
-        ["Outlands"] = "/products/amouage-outlands.jpeg"
-    };
 
     private static List<Perfume> SeedPerfumes(List<Brand> brands, List<Category> categories)
     {
@@ -120,60 +113,60 @@ public static class DbSeeder
         var c = categories.ToDictionary(x => x.Slug, x => x.Id);
 
         (string Name, string BrandSlug, string CategorySlug, decimal Price, int Volume,
-            Concentration Conc, int Stock, string Notes)[] rows =
+            Concentration Conc, int Stock, string Image, string Notes)[] rows =
         [
-            ("Amber Oud Rouge", "al-haramain", "oud", 189.00m, 60, Concentration.EauDeParfum, 24,
-             "Saffron and raspberry over a dense amber-oud base."),
-            ("Oud Al Layl", "al-haramain", "oud", 245.00m, 75, Concentration.EauDeParfum, 12,
-             "Night-blooming jasmine wrapped around Cambodian oud."),
-            ("Detour Noir", "al-haramain", "musk", 142.00m, 100, Concentration.EauDeParfum, 31,
-             "Vanilla, tonka and a clean white musk drydown."),
-            ("Khamrah", "lattafa", "oud", 165.00m, 100, Concentration.EauDeParfum, 42,
-             "Date liqueur, cinnamon and praline over oud and benzoin."),
-            ("Asad Zanzibar", "lattafa", "oud", 128.00m, 100, Concentration.EauDeParfum, 18,
-             "Pineapple and bergamot cut with smoky agarwood."),
-            ("Yara Tous", "lattafa", "floral", 96.00m, 100, Concentration.EauDeParfum, 56,
-             "Orange blossom, heliotrope and a creamy vanilla base."),
-            ("Fakhar Rose", "lattafa", "floral", 110.00m, 100, Concentration.EauDeParfum, 7,
-             "Damask rose layered with patchouli and amber."),
-            ("Shaghaf Oud", "swiss-arabian", "oud", 210.00m, 75, Concentration.EauDeParfum, 15,
-             "Rose and saffron over a resinous oud heart."),
-            ("Layali Rouge", "swiss-arabian", "floral", 134.00m, 50, Concentration.EauDeParfum, 22,
-             "Red berries and Turkish rose with a powdery finish."),
-            ("Casablanca Musk", "swiss-arabian", "musk", 88.00m, 50, Concentration.EauDeToilette, 64,
-             "Bright citrus opening settling into soft white musk."),
-            ("Hawas Ice", "rasasi", "musk", 156.00m, 100, Concentration.EauDeParfum, 29,
-             "Aquatic bergamot, apple and ambergris."),
-            ("Daarej Attar", "rasasi", "attar", 198.00m, 12, Concentration.Attar, 9,
-             "Concentrated rose-oud oil in the traditional style."),
-            ("La Yuqawam", "rasasi", "oud", 320.00m, 75, Concentration.Parfum, 6,
-             "Leather, tobacco and aged oud — the house's flagship."),
-            ("Aristocrat Blue", "rasasi", "musk", 118.00m, 75, Concentration.EauDeParfum, 38,
-             "Grapefruit and lavender over cedar and musk."),
-            ("Dahn Al Oudh", "ajmal", "attar", 420.00m, 6, Concentration.Oil, 4,
-             "Pure distilled agarwood oil, aged three years."),
-            ("Aurum Blossom", "ajmal", "floral", 152.00m, 75, Concentration.EauDeParfum, 27,
-             "Peach, jasmine and sandalwood."),
-            ("Wisal Dhahab", "ajmal", "oud", 188.00m, 50, Concentration.EauDeParfum, 16,
-             "Honeyed rose with a warm woody trail."),
-            ("Amber Wisal", "ajmal", "musk", 99.00m, 50, Concentration.EauDeToilette, 48,
-             "Soft amber and musk for everyday wear."),
-            ("Kalemat Black", "arabian-oud", "oud", 275.00m, 100, Concentration.EauDeParfum, 11,
-             "Honey, fig and smoked oud."),
-            ("Woody Intense", "arabian-oud", "oud", 230.00m, 75, Concentration.EauDeParfum, 19,
-             "Dry cedar, vetiver and agarwood."),
-            ("Rose Taifi", "arabian-oud", "floral", 265.00m, 50, Concentration.Parfum, 8,
-             "Single-origin Taif rose, harvested by hand."),
-            ("Mukhallat Malaki", "arabian-oud", "attar", 310.00m, 12, Concentration.Attar, 5,
-             "Royal blend of oud, rose and sandalwood oils."),
-            ("Discovery Collection", "lattafa", "gift-sets", 220.00m, 150, Concentration.EauDeParfum, 14,
-             "Five 30ml travel sprays spanning the house's bestsellers."),
-            ("Heritage Oud Set", "al-haramain", "gift-sets", 385.00m, 180, Concentration.EauDeParfum, 6,
-             "Three full-size oud fragrances in a lacquered presentation box."),
-            ("Outlands", "amouage", "oud", 1390.00m, 100, Concentration.EauDeParfum, 9,
-             "A warm, resinous composition from the Omani house, in its signature domed bottle."),
-            ("Guidance 46", "amouage", "floral", 1690.00m, 100, Concentration.Parfum, 13,
-             "The richer, extrait-strength take on Guidance: rose and saffron over creamy sandalwood.")
+            ("Gypsy Water", "byredo", "woody", 195.00m, 12, Concentration.EauDeParfum, 22,
+             "byredo-gypsy-water", "Bergamot, juniper and pine needles settling into sandalwood and vanilla. Travel size."),
+            ("Mojave Ghost", "byredo", "woody", 195.00m, 12, Concentration.EauDeParfum, 31,
+             "byredo-mojave-ghost", "Ambrette and violet over sheer magnolia, sandalwood and cedar. Travel size."),
+            ("Love, Don't Be Shy", "kilian", "floral", 1090.00m, 50, Concentration.EauDeParfum, 14,
+             "kilian-love-dont-be-shy", "Orange blossom and neroli wrapped in marshmallow and vanilla."),
+            ("Angels' Share", "kilian", "amber-spice", 1090.00m, 50, Concentration.EauDeParfum, 18,
+             "kilian-angels-share", "Cognac, cinnamon and tonka bean over oak, praline and vanilla."),
+            ("Good Girl Gone Bad", "kilian", "floral", 1090.00m, 50, Concentration.EauDeParfum, 9,
+             "kilian-good-girl-gone-bad", "Osmanthus, jasmine and rose turning to heady tuberose."),
+            ("Delina", "parfums-de-marly", "floral", 1290.00m, 75, Concentration.EauDeParfum, 24,
+             "parfums-de-marly-delina", "Lychee, rhubarb and bergamot over rose, peony and lily of the valley."),
+            ("Layton", "parfums-de-marly", "amber-spice", 1290.00m, 125, Concentration.EauDeParfum, 27,
+             "parfums-de-marly-layton", "Apple and lavender over jasmine, vanilla and warm woods."),
+            ("Percival", "parfums-de-marly", "fresh", 1190.00m, 125, Concentration.EauDeParfum, 16,
+             "parfums-de-marly-percival", "Bright citrus and lavender with a clean ambroxan trail."),
+            ("Aventus", "creed", "fresh", 1590.00m, 50, Concentration.EauDeParfum, 42,
+             "creed-aventus", "Pineapple, bergamot and blackcurrant over smoky birch, oakmoss and musk."),
+            ("Aventus for Her", "creed", "fresh", 1490.00m, 75, Concentration.EauDeParfum, 15,
+             "creed-aventus-for-her", "Green apple and violet with rose, peach and cassis."),
+            ("Carmina", "creed", "floral", 1690.00m, 75, Concentration.EauDeParfum, 11,
+             "creed-carmina", "Black cherry, saffron and pink pepper over rose, frankincense and amber."),
+            ("Centaurus", "creed", "amber-spice", 1690.00m, 100, Concentration.EauDeParfum, 12,
+             "creed-centaurus", "Tobacco, cardamom and cinnamon melting into vanilla, tonka and benzoin."),
+            ("Green Irish Tweed", "creed", "fresh", 1590.00m, 100, Concentration.EauDeParfum, 29,
+             "creed-green-irish-tweed", "Lemon verbena and violet leaf over sandalwood and ambergris."),
+            ("Himalaya", "creed", "fresh", 1490.00m, 100, Concentration.EauDeParfum, 38,
+             "creed-himalaya", "Grapefruit and bergamot over sandalwood, cedar and musk."),
+            ("Millésime Impérial", "creed", "fresh", 1590.00m, 100, Concentration.EauDeParfum, 19,
+             "creed-millesime-imperial", "Sea salt and citrus over iris and soft musk."),
+            ("Wild Vetiver", "creed", "woody", 1690.00m, 100, Concentration.EauDeParfum, 13,
+             "creed-wild-vetiver", "Rose centifolia over a green, earthy vetiver."),
+            ("Jubilation 25", "amouage", "incense", 1450.00m, 100, Concentration.EauDeParfum, 4,
+             "amouage-jubilation-25", "Ylang-ylang and rose over labdanum, frankincense and myrrh."),
+            ("Epic", "amouage", "incense", 1450.00m, 100, Concentration.EauDeParfum, 8,
+             "amouage-epic", "Cinnamon and damask rose carried by frankincense and oud."),
+            ("Interlude", "amouage", "incense", 1450.00m, 100, Concentration.EauDeParfum, 17,
+             "amouage-interlude", "Oregano and bergamot over smoky frankincense, amber and leather."),
+            ("Reflection", "amouage", "fresh", 1390.00m, 100, Concentration.EauDeParfum, 26,
+             "amouage-reflection", "Rosemary and neroli over jasmine, sandalwood and cedar."),
+            ("Meander", "amouage", "woody", 1390.00m, 100, Concentration.EauDeParfum, 7,
+             "amouage-meander", "Frankincense and orris over dry, earthy vetiver."),
+            ("Crimson Rocks", "amouage", "floral", 1490.00m, 100, Concentration.EauDeParfum, 21,
+             "amouage-crimson-rocks", "Rose and honey with cinnamon, vetiver and cedar."),
+            ("Lineage", "amouage", "incense", 1490.00m, 100, Concentration.EauDeParfum, 6,
+             "amouage-lineage", "Ginger, Sichuan pepper and saffron over layered frankincense and myrrh."),
+            ("Opus XVI Timber", "amouage", "woody", 1690.00m, 100, Concentration.EauDeParfum, 5,
+             "amouage-opus-xvi-timber", "Cypress, cardamom and juniper over fir balsam, frankincense and dry woods."),
+            ("Outlands", "amouage", "amber-spice", 1790.00m, 100, Concentration.Parfum, 9,
+             "amouage-outlands", "Cardamom and citrus over saffron, benzoin, amber and frankincense."),
+            ("Guidance 46", "amouage", "floral", 1890.00m, 100, Concentration.Parfum, 13,
+             "amouage-guidance-46", "The richer, extrait-strength take on Guidance: rose and saffron over creamy sandalwood.")
         ];
 
         var createdAt = DateTime.UtcNow.AddMonths(-7);
@@ -189,8 +182,8 @@ public static class DbSeeder
             VolumeMl = r.Volume,
             Concentration = r.Conc,
             StockQty = r.Stock,
-            // Null until real photography exists; the storefront draws a bottle instead.
-            ImageUrl = Photos.GetValueOrDefault(r.Name),
+            // Served from frontend/public/products.
+            ImageUrl = $"/products/{r.Image}.webp",
             IsActive = true,
             CreatedAt = createdAt.AddDays(index * 6)
         }).ToList();
@@ -203,12 +196,12 @@ public static class DbSeeder
 
         (int UserId, string Slug, int Rating, string Comment)[] rows =
         [
-            (layla, "khamrah", 5, "Incredible projection. Lasts a full working day on me."),
-            (layla, "amber-oud-rouge", 4, "Beautiful opening, though the drydown is a little sweet."),
-            (layla, "rose-taifi", 5, "Worth every dirham. The rose is startlingly real."),
-            (omar, "khamrah", 4, "Lives up to the hype, but it is heavy for summer."),
-            (omar, "la-yuqawam", 5, "The leather note is exceptional. My signature scent now."),
-            (omar, "hawas-ice", 3, "Pleasant but fairly generic — many blue fragrances smell like this.")
+            (layla, "aventus", 5, "Incredible projection. Lasts a full working day on me."),
+            (layla, "interlude", 4, "Beautiful smoky opening, though it needs an hour to settle."),
+            (layla, "crimson-rocks", 5, "Worth every ringgit. The rose is startlingly real."),
+            (omar, "aventus", 4, "Lives up to the hype, but everyone else is wearing it too."),
+            (omar, "layton", 5, "The apple and vanilla are exceptional together. My signature scent now."),
+            (omar, "himalaya", 3, "Pleasant and clean, but I expected it to last longer.")
         ];
 
         var bySlug = perfumes.ToDictionary(p => p.Slug, p => p.Id);
@@ -237,21 +230,21 @@ public static class DbSeeder
         (int MonthsAgo, int Day, string CustomerEmail, OrderStatus Status,
             (string Slug, int Qty)[] Lines)[] rows =
         [
-            (5, 8,  "layla@example.com", OrderStatus.Delivered, [("khamrah", 1), ("yara-tous", 1)]),
-            (5, 21, "omar@example.com",  OrderStatus.Delivered, [("hawas-ice", 2)]),
-            (4, 4,  "layla@example.com", OrderStatus.Delivered, [("amber-oud-rouge", 1)]),
-            (4, 17, "omar@example.com",  OrderStatus.Delivered, [("asad-zanzibar", 1), ("casablanca-musk", 2)]),
-            (4, 28, "layla@example.com", OrderStatus.Cancelled, [("rose-taifi", 1)]),
-            (3, 6,  "omar@example.com",  OrderStatus.Delivered, [("la-yuqawam", 1)]),
-            (3, 19, "layla@example.com", OrderStatus.Delivered, [("shaghaf-oud", 1), ("layali-rouge", 1)]),
-            (2, 2,  "layla@example.com", OrderStatus.Delivered, [("discovery-collection", 1)]),
-            (2, 14, "omar@example.com",  OrderStatus.Delivered, [("aristocrat-blue", 1), ("amber-wisal", 1)]),
-            (2, 26, "layla@example.com", OrderStatus.Shipped,   [("kalemat-black", 1)]),
-            (1, 9,  "omar@example.com",  OrderStatus.Delivered, [("woody-intense", 1)]),
-            (1, 22, "layla@example.com", OrderStatus.Shipped,   [("rose-taifi", 1), ("fakhar-rose", 1)]),
-            (0, 3,  "omar@example.com",  OrderStatus.Paid,      [("khamrah", 1), ("daarej-attar", 1)]),
-            (0, 7,  "layla@example.com", OrderStatus.Paid,      [("aurum-blossom", 2)]),
-            (0, 11, "omar@example.com",  OrderStatus.Pending,   [("mukhallat-malaki", 1)])
+            (5, 8,  "layla@example.com", OrderStatus.Delivered, [("aventus", 1), ("gypsy-water", 1)]),
+            (5, 21, "omar@example.com",  OrderStatus.Delivered, [("himalaya", 2)]),
+            (4, 4,  "layla@example.com", OrderStatus.Delivered, [("interlude", 1)]),
+            (4, 17, "omar@example.com",  OrderStatus.Delivered, [("delina", 1), ("mojave-ghost", 2)]),
+            (4, 28, "layla@example.com", OrderStatus.Cancelled, [("crimson-rocks", 1)]),
+            (3, 6,  "omar@example.com",  OrderStatus.Delivered, [("layton", 1)]),
+            (3, 19, "layla@example.com", OrderStatus.Delivered, [("epic", 1), ("carmina", 1)]),
+            (2, 2,  "layla@example.com", OrderStatus.Delivered, [("angels-share", 1)]),
+            (2, 14, "omar@example.com",  OrderStatus.Delivered, [("percival", 1), ("gypsy-water", 1)]),
+            (2, 26, "layla@example.com", OrderStatus.Shipped,   [("centaurus", 1)]),
+            (1, 9,  "omar@example.com",  OrderStatus.Delivered, [("wild-vetiver", 1)]),
+            (1, 22, "layla@example.com", OrderStatus.Shipped,   [("crimson-rocks", 1), ("delina", 1)]),
+            (0, 3,  "omar@example.com",  OrderStatus.Paid,      [("aventus", 1), ("mojave-ghost", 1)]),
+            (0, 7,  "layla@example.com", OrderStatus.Paid,      [("reflection", 2)]),
+            (0, 11, "omar@example.com",  OrderStatus.Pending,   [("lineage", 1)])
         ];
 
         var counters = new Dictionary<string, int>();
@@ -288,8 +281,8 @@ public static class DbSeeder
                 ShippingFee = shipping,
                 Total = subtotal + shipping,
                 ShippingAddress = customer.FullName == "Layla Haddad"
-                    ? "Apartment 14B, Marina Heights, Dubai Marina, Dubai, UAE"
-                    : "Villa 27, Al Wasl Road, Jumeirah 2, Dubai, UAE",
+                    ? "Unit 14B, Contoh Residences, 50450 Kuala Lumpur"
+                    : "27 Jalan Contoh, 11600 George Town, Penang",
                 PlacedAt = placedAt,
                 Items = items
             });

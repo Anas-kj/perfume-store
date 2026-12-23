@@ -18,7 +18,7 @@ export function ProductCard({ perfume }: { perfume: Perfume }) {
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-white">
-      <div className="relative grid aspect-square place-items-center bg-cream">
+      <div className="relative grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] place-items-center bg-cream">
         <span className="absolute left-[14px] top-[14px] rounded-full border border-line bg-white px-[10px] py-[6px] text-[11px] font-semibold tracking-tag text-ink">
           {badgeFor(perfume)}
         </span>
@@ -38,7 +38,7 @@ export function ProductCard({ perfume }: { perfume: Perfume }) {
           />
         </button>
 
-        <ProductVisual product={perfume} decorative className="max-h-[78%] w-[62%]" />
+        <ProductVisual product={perfume} decorative className="h-[78%] w-[62%]" />
       </div>
 
       <div className="flex flex-1 flex-col gap-[6px] p-5">

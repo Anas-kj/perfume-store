@@ -20,8 +20,8 @@ export function Spotlight() {
   return (
     <section id="spotlight" className="px-[5%] py-section">
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-12 rounded-panel border border-line bg-white p-8 md:p-panel">
-        <div className="grid aspect-square min-w-0 flex-1 basis-[320px] place-items-center rounded-tile bg-glow-violet">
-          <ProductVisual product={featured} outlined className="max-h-[72%] w-[54%]" />
+        <div className="grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] min-w-0 flex-1 basis-[320px] place-items-center rounded-tile bg-glow-violet">
+          <ProductVisual product={featured} outlined className="h-[72%] w-[54%]" />
         </div>
 
         <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-5">

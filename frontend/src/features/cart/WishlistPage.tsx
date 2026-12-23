@@ -43,8 +43,8 @@ function WishlistCard({ item }: { item: WishlistItem }) {
 
   return (
     <article className="flex flex-col overflow-hidden rounded-card border border-line bg-white">
-      <div className="grid aspect-square place-items-center bg-cream">
-        <ProductVisual product={product} decorative className="max-h-[78%] w-[62%]" />
+      <div className="grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] place-items-center bg-cream">
+        <ProductVisual product={product} decorative className="h-[78%] w-[62%]" />
       </div>
       <div className="flex flex-1 flex-col gap-[6px] p-5">
         <span className="text-[12px] text-muted">{item.brandName}</span>

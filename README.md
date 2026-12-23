@@ -140,10 +140,15 @@ Start the API first, then open <http://localhost:5173>. The frontend calls
 | Admin | `/admin`, `/admin/orders`, `/admin/perfumes`, `/admin/brands`, `/admin/categories`, `/admin/users` |
 
 Product photos go in `frontend/public/products/`. Set a perfume's image link to
-`/products/<file>` in the admin area; perfumes without a photo show a drawn bottle.
+`/products/<file>` in the admin area; perfumes without an image show a simple drawn bottle.
+Brand logos work the same way from `frontend/public/brands/`.
 
-> **Seed data changed on 24 December** (two Amouage perfumes added, random placeholder photos
-> removed). Delete `backend/PerfumeStore.Api/perfumestore.db` once to pick it up.
+The Kilian, Parfums de Marly and Byredo bottles are our own illustrations. The Amouage and
+Creed photos and all logos belong to their brands: fine for coursework, but replace them or get
+permission before any real use. The footer contact details are made up.
+
+> **Sample catalogue changed on 24 December** to the five brands above, 26 perfumes. Delete
+> `backend/PerfumeStore.Api/perfumestore.db` once to pick it up.
 
 ## Running the tests
 

@@ -51,7 +51,7 @@ README.md
       `(UserId, PerfumeId)` on `CartItem` / `WishlistItem` / `Review`
 - [x] Check constraints: stock ≥ 0, rating 1–5, quantities > 0
 - [x] `InitialCreate` migration
-- [x] `DbSeeder` — admin, 2 customers, 6 brands, 5 categories, 24 perfumes,
+- [x] `DbSeeder` — admin, 2 customers, 5 brands, 5 categories, 26 perfumes,
       6 reviews, 15 back-dated orders
 - [x] `ExceptionMiddleware` → RFC 7807 `ProblemDetails`
 - [x] `JwtTokenService` with a `ClaimTypes.Role` claim

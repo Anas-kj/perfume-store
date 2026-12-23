@@ -27,7 +27,7 @@ export function BrandStrip() {
                   src={brand.logoUrl}
                   alt={brand.name}
                   loading="lazy"
-                  className="max-h-full max-w-full object-contain"
+                  className="h-full w-full object-contain mix-blend-multiply"
                 />
               ) : (
                 <span className="font-display text-[22px] font-semibold leading-tight">

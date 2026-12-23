@@ -124,8 +124,8 @@ export default function LoginPage() {
         <Logo />
 
         <div className="flex justify-center">
-          <div className="grid aspect-square w-full max-w-[360px] place-items-center rounded-full border border-line bg-glow-amber">
-            <ProductVisual product={PANEL_BOTTLE} decorative outlined className="max-h-[70%] w-[56%]" />
+          <div className="grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] w-full max-w-[360px] place-items-center rounded-full border border-line bg-glow-amber">
+            <ProductVisual product={PANEL_BOTTLE} decorative outlined className="h-[70%] w-[56%]" />
           </div>
         </div>
 

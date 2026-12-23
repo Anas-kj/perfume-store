@@ -16,7 +16,7 @@ const SLIDES: Slide[] = [
   {
     eyebrow: 'NEW · AMOUAGE GUIDANCE 46',
     titleLines: ['Scents that stay', 'long after you leave.'],
-    body: 'Long-lasting Arabian perfumes, attars and gift sets — blended for warm days and long nights.',
+    body: 'Fine perfumes from Amouage, Creed, Kilian and more — chosen for warm days and long nights.',
     product: {
       id: 0,
       name: 'Guidance 46',
@@ -25,27 +25,37 @@ const SLIDES: Slide[] = [
     },
   },
   {
-    eyebrow: 'NEW · AMOUAGE OUTLANDS',
-    titleLines: ['Warm resin,', 'worn like a signature.'],
-    body: 'A resinous evening scent from the Omani house, in its signature domed bottle.',
+    eyebrow: 'BEST SELLER · CREED AVENTUS',
+    titleLines: ['Bright fruit,', 'worn like a signature.'],
+    body: 'Pineapple, bergamot and blackcurrant over smoky birch and musk.',
     product: {
       id: 1,
-      name: 'Outlands',
-      slug: 'outlands',
-      imageUrl: '/products/amouage-outlands.jpeg',
+      name: 'Aventus',
+      slug: 'aventus',
+      imageUrl: '/products/creed-aventus.webp',
     },
   },
   {
-    eyebrow: 'LATTAFA · KHAMRAH',
-    titleLines: ['Oud, softened', 'for the evening.'],
-    body: 'Date liqueur, cinnamon and praline over oud and benzoin.',
-    product: { id: 2, name: 'Khamrah', slug: 'khamrah', imageUrl: null },
+    eyebrow: 'AMOUAGE · INTERLUDE',
+    titleLines: ['Incense, turned up', 'for the evening.'],
+    body: 'Smoky frankincense, amber and leather that hold from dinner through to the drive home.',
+    product: {
+      id: 2,
+      name: 'Interlude',
+      slug: 'interlude',
+      imageUrl: '/products/amouage-interlude.webp',
+    },
   },
   {
-    eyebrow: 'ARABIAN OUD · ROSE TAIFI',
-    titleLines: ['Rose, the way', 'a majlis remembers it.'],
-    body: 'Single-origin Taif rose, harvested by hand.',
-    product: { id: 3, name: 'Rose Taifi', slug: 'rose-taifi', imageUrl: null },
+    eyebrow: 'AMOUAGE · CRIMSON ROCKS',
+    titleLines: ['Rose, the way', 'a sunset remembers it.'],
+    body: 'Rose and honey with cinnamon, vetiver and cedar.',
+    product: {
+      id: 3,
+      name: 'Crimson Rocks',
+      slug: 'crimson-rocks',
+      imageUrl: '/products/amouage-crimson-rocks.webp',
+    },
   },
 ]
 
@@ -119,8 +129,8 @@ export function Hero() {
         </div>
 
         <div className="flex min-w-0 flex-1 basis-[420px] justify-center">
-          <div className="grid aspect-square w-full max-w-[520px] place-items-center rounded-full border border-line bg-glow-amber">
-            <ProductVisual product={product} outlined className="max-h-[74%] w-[62%]" />
+          <div className="grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] w-full max-w-[520px] place-items-center rounded-full border border-line bg-glow-amber">
+            <ProductVisual product={product} outlined className="h-[74%] w-[62%]" />
           </div>
         </div>
       </div>

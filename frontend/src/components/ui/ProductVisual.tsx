@@ -58,8 +58,8 @@ export function ProductVisual({
 /** Small square used in cart lines, orders and admin tables. */
 export function ProductThumb({ product, className }: Pick<ProductVisualProps, 'product' | 'className'>) {
   return (
-    <span className={cn('grid shrink-0 place-items-center rounded-field bg-cream', className ?? 'h-20 w-20')}>
-      <ProductVisual product={product} decorative className="max-h-[78%] w-[52%]" />
+    <span className={cn('grid shrink-0 grid-rows-[minmax(0,1fr)] place-items-center rounded-field bg-cream', className ?? 'h-20 w-20')}>
+      <ProductVisual product={product} decorative className="h-[78%] w-[52%]" />
     </span>
   )
 }

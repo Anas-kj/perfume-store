@@ -64,8 +64,8 @@ function PerfumeView({ perfume }: { perfume: PerfumeDetail }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-12">
-            <div className="grid aspect-square min-w-0 flex-1 basis-[320px] place-items-center rounded-panel border border-line bg-glow-amber">
-              <ProductVisual product={perfume} outlined className="max-h-[74%] w-[54%]" />
+            <div className="grid aspect-square min-h-0 grid-rows-[minmax(0,1fr)] min-w-0 flex-1 basis-[320px] place-items-center rounded-panel border border-line bg-glow-amber">
+              <ProductVisual product={perfume} outlined className="h-[74%] w-[54%]" />
             </div>
 
             <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-5">

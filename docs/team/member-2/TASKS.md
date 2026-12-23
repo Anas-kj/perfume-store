@@ -80,9 +80,9 @@ frontend/src/features/catalog/
 
 ### Phase 5 — Submission
 
-- [ ] **Add real product photos.** Only the two Amouage perfumes have one; the rest show a
-      drawn bottle. Put files in `frontend/public/products/` and set each perfume's image link
-      in Admin → Perfumes. This is the single most visible polish item in the demo.
+- [x] **Product images and brand logos.** Photos for Amouage and Creed; our own illustrations
+      for Kilian, Parfums de Marly and Byredo. Parfums de Marly has no logo file, so its name
+      is shown instead.
 
 ---
 
@@ -90,7 +90,7 @@ frontend/src/features/catalog/
 
 This is the CRUD workflow the brief asks for explicitly — show all four operations.
 
-1. **Read:** open the catalogue. Filter by Oud, set a price range, sort by price. Point out
+1. **Read:** open the catalogue. Filter by Incense, set a price range, sort by price. Point out
    that the result count and pagination update from the API, not client-side.
 2. **Read:** open a perfume's detail page. Show brand, notes, stock, reviews.
 3. Log in as admin → Admin → Perfumes.
@@ -106,5 +106,5 @@ This is the CRUD workflow the brief asks for explicitly — show all four operat
    count.
 
 **Be ready to answer:** Why are slugs unique but names not? *(two houses may sell a
-"Rose Oud"; the slug gets a numeric suffix)* Where does filtering happen? *(in SQL — the
+"Rose Noir"; the slug gets a numeric suffix)* Where does filtering happen? *(in SQL — the
 `IQueryable` is composed then paginated, so the database does the work, not the browser)*

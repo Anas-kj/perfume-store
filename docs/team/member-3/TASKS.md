@@ -111,10 +111,10 @@ Run `dotnet test backend/PerfumeStore.slnx` from the root and `npm run build` fr
 
 ## Demo script (Part 2)
 
-1. As a customer, add two perfumes to the cart. Show the navbar count update.
-2. Change a quantity → show the subtotal and shipping recalculate, and that crossing 300
+1. As a customer, add one *Gypsy Water* (RM 195) to the cart. Show the navbar count update.
+2. Raise it to 2 → show the subtotal and shipping recalculate, and that crossing 300
    makes shipping free.
-3. **Validation:** open a low-stock perfume such as *Dahn Al Oudh* (4 left), raise the
+3. **Validation:** open a low-stock perfume such as *Jubilation 25* (4 left), raise the
    quantity to the maximum and add it to the cart, then press **Add to cart** again → the
    message names the exact number remaining. The + button stops at the stock on hand, and the
    API checks it independently. Say that it is checked **again** at checkout, because stock can

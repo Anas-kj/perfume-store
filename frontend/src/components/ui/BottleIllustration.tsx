@@ -1,4 +1,3 @@
-import { cn } from '../../lib/cn'
 
 type BottleIllustrationProps = {
   /** Bottle body fill. */
@@ -24,7 +23,7 @@ export function BottleIllustration({
   return (
     <svg
       viewBox="0 0 200 260"
-      className={cn('h-auto', className)}
+      className={className}
       {...(labelled
         ? { role: 'img', 'aria-label': `${label} perfume bottle` }
         : { 'aria-hidden': 'true', focusable: 'false' })}
