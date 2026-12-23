@@ -26,7 +26,7 @@ React + Vite + TypeScript · Tailwind CSS · shadcn/ui · JWT auth
 | Catalog & Reviews API | ✅ Complete |
 | Cart, Wishlist, Orders API | ✅ Complete |
 | Dashboard API | ✅ Complete |
-| React frontend | ⏳ Not started |
+| React frontend | 🚧 Landing + login UI built (no API wiring yet) |
 | Unit tests | ⏳ Not started |
 
 ---
@@ -123,7 +123,16 @@ To reset to a clean database, delete `backend/PerfumeStore.Api/perfumestore.db` 
 
 ## Running the frontend
 
-Not yet scaffolded — this is Member 1's Phase 2 task. See
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Two pages are built so far — the storefront landing page (`/`) and login / register
+(`/login`). Both are **UI only**: product, brand and review data come from `src/data/`, and
+the login form calls a stub in `src/lib/auth.ts` that sends nothing anywhere. Wiring these to
+the API is still Member 1's Phase 2 task — see
 [`docs/team/member-1/TASKS.md`](docs/team/member-1/TASKS.md).
 
 ---
