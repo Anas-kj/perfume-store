@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using PerfumeStore.Api.Common.Errors;
 using PerfumeStore.Api.Data;
@@ -26,6 +27,15 @@ public class OrderService(AppDbContext db)
     public async Task<int> CheckoutAsync(
         int userId, CheckoutRequest request, CancellationToken ct)
     {
+        var address = request.ShippingAddress.Trim();
+        if (address.Length is < 10 or > 500)
+            throw new DomainValidationException("shippingAddress", "Shipping address must be 10-500 characters.");
+
+        // Protect the stock read as well as the write when two customers check out together.
+        await using var tx = db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
+            : null;
+
         var cartItems = await db.CartItems
             .Include(c => c.Perfume)
             .Where(c => c.UserId == userId)
@@ -34,6 +44,10 @@ public class OrderService(AppDbContext db)
 
         if (cartItems.Count == 0)
             throw new DomainValidationException("Your cart is empty.");
+
+        var unavailable = cartItems.FirstOrDefault(c => !c.Perfume.IsActive);
+        if (unavailable is not null)
+            throw new DomainValidationException($"{unavailable.Perfume.Name} is no longer available.");
 
         // Re-check stock at checkout time: it may have been sold to someone else
         // since the item was added to the cart.
@@ -62,7 +76,7 @@ public class OrderService(AppDbContext db)
             Subtotal = subtotal,
             ShippingFee = shippingFee,
             Total = subtotal + shippingFee,
-            ShippingAddress = request.ShippingAddress.Trim(),
+            ShippingAddress = address,
             PlacedAt = DateTime.UtcNow,
             Items = cartItems.Select(c => new OrderItem
             {
@@ -78,18 +92,9 @@ public class OrderService(AppDbContext db)
         db.Orders.Add(order);
         db.CartItems.RemoveRange(cartItems);
 
-        // InMemory (used by the unit tests) has no transaction support; the relational
-        // provider gets a real transaction so a mid-checkout failure rolls stock back.
-        if (db.Database.IsRelational())
-        {
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
-            await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct);
+        if (tx is not null)
             await tx.CommitAsync(ct);
-        }
-        else
-        {
-            await db.SaveChangesAsync(ct);
-        }
 
         return order.Id;
     }
@@ -119,6 +124,10 @@ public class OrderService(AppDbContext db)
     /// <summary>Cancelling returns reserved stock to the catalogue.</summary>
     public async Task UpdateStatusAsync(int orderId, OrderStatus status, CancellationToken ct)
     {
+        await using var tx = db.Database.IsRelational()
+            ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct)
+            : null;
+
         var order = await db.Orders
             .Include(o => o.Items)
             .FirstOrDefaultAsync(o => o.Id == orderId, ct)
@@ -142,6 +151,8 @@ public class OrderService(AppDbContext db)
 
         order.Status = status;
         await db.SaveChangesAsync(ct);
+        if (tx is not null)
+            await tx.CommitAsync(ct);
     }
 
     private async Task<string> NextOrderNumberAsync(CancellationToken ct)

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -61,9 +62,33 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         AddCartItemRequest request, CancellationToken ct)
     {
         var userId = currentUser.RequireId();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await AddToCartAsync(userId, request.PerfumeId, request.Quantity, ct);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Ok(await BuildCartAsync(userId, ct));
+    }
 
+    [HttpPost("from-wishlist/{perfumeId:int}")]
+    public async Task<ActionResult<CartDto>> MoveFromWishlist(int perfumeId, CancellationToken ct)
+    {
+        var userId = currentUser.RequireId();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var item = await db.WishlistItems
+            .FirstOrDefaultAsync(w => w.UserId == userId && w.PerfumeId == perfumeId, ct)
+            ?? throw new NotFoundException("That perfume is not in your wishlist.");
+
+        await AddToCartAsync(userId, perfumeId, 1, ct);
+        db.WishlistItems.Remove(item);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Ok(await BuildCartAsync(userId, ct));
+    }
+
+    private async Task AddToCartAsync(int userId, int perfumeId, int quantity, CancellationToken ct)
+    {
         var perfume = await db.Perfumes
-            .FirstOrDefaultAsync(p => p.Id == request.PerfumeId && p.IsActive, ct)
+            .FirstOrDefaultAsync(p => p.Id == perfumeId && p.IsActive, ct)
             ?? throw new NotFoundException("That perfume is no longer available.");
 
         var existing = await db.CartItems
@@ -71,7 +96,7 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
 
         // Adding an item already in the cart increases its quantity rather than
         // violating the unique (UserId, PerfumeId) index.
-        var newQuantity = (existing?.Quantity ?? 0) + request.Quantity;
+        var newQuantity = (existing?.Quantity ?? 0) + quantity;
         EnsureStock(perfume, newQuantity);
 
         if (existing is null)
@@ -87,9 +112,6 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         {
             existing.Quantity = newQuantity;
         }
-
-        await db.SaveChangesAsync(ct);
-        return Ok(await BuildCartAsync(userId, ct));
     }
 
     [HttpPut("items/{id:int}")]

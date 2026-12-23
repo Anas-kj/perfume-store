@@ -88,7 +88,9 @@ public static class DbSeeder
         new() { Name = "Ajmal", Slug = "ajmal", Country = "United Arab Emirates",
                 Description = "Family house specialising in pure oud distillation since 1951." },
         new() { Name = "Arabian Oud", Slug = "arabian-oud", Country = "Saudi Arabia",
-                Description = "Riyadh-based house and the largest oud retailer in the region." }
+                Description = "Riyadh-based house and the largest oud retailer in the region." },
+        new() { Name = "Amouage", Slug = "amouage", Country = "Oman",
+                Description = "Omani high-perfumery house founded in Muscat in 1983." }
     ];
 
     private static List<Category> SeedCategories() =>
@@ -104,6 +106,13 @@ public static class DbSeeder
         new() { Name = "Gift Sets", Slug = "gift-sets",
                 Description = "Curated multi-piece collections presented in gift packaging." }
     ];
+
+    /// <summary>Product photos served from <c>frontend/public/products</c>.</summary>
+    private static readonly Dictionary<string, string> Photos = new()
+    {
+        ["Guidance 46"] = "/products/amouage-guidance-46.webp",
+        ["Outlands"] = "/products/amouage-outlands.jpeg"
+    };
 
     private static List<Perfume> SeedPerfumes(List<Brand> brands, List<Category> categories)
     {
@@ -160,7 +169,11 @@ public static class DbSeeder
             ("Discovery Collection", "lattafa", "gift-sets", 220.00m, 150, Concentration.EauDeParfum, 14,
              "Five 30ml travel sprays spanning the house's bestsellers."),
             ("Heritage Oud Set", "al-haramain", "gift-sets", 385.00m, 180, Concentration.EauDeParfum, 6,
-             "Three full-size oud fragrances in a lacquered presentation box.")
+             "Three full-size oud fragrances in a lacquered presentation box."),
+            ("Outlands", "amouage", "oud", 1390.00m, 100, Concentration.EauDeParfum, 9,
+             "A warm, resinous composition from the Omani house, in its signature domed bottle."),
+            ("Guidance 46", "amouage", "floral", 1690.00m, 100, Concentration.Parfum, 13,
+             "The richer, extrait-strength take on Guidance: rose and saffron over creamy sandalwood.")
         ];
 
         var createdAt = DateTime.UtcNow.AddMonths(-7);
@@ -176,9 +189,8 @@ public static class DbSeeder
             VolumeMl = r.Volume,
             Concentration = r.Conc,
             StockQty = r.Stock,
-            // Placeholder imagery, deterministic per product. Replace with real product
-            // photography before the presentation (see docs/team/member-2/TASKS.md).
-            ImageUrl = $"https://picsum.photos/seed/{Slugger.Slugify(r.Name)}/600/800",
+            // Null until real photography exists; the storefront draws a bottle instead.
+            ImageUrl = Photos.GetValueOrDefault(r.Name),
             IsActive = true,
             CreatedAt = createdAt.AddDays(index * 6)
         }).ToList();

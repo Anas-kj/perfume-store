@@ -25,7 +25,8 @@ public class BrandRequest
     public string? Country { get; set; }
 
     [StringLength(500)]
-    [Url(ErrorMessage = "Logo URL must be a valid URL.")]
+    [RegularExpression(@"^(https?://|/)\S+$",
+        ErrorMessage = "Logo URL must start with http://, https:// or /.")]
     public string? LogoUrl { get; set; }
 
     [StringLength(1000)]
@@ -109,7 +110,8 @@ public class PerfumeRequest
     public int StockQty { get; set; }
 
     [StringLength(500)]
-    [Url(ErrorMessage = "Image URL must be a valid URL.")]
+    [RegularExpression(@"^(https?://|/)\S+$",
+        ErrorMessage = "Image URL must start with http://, https:// or /.")]
     public string? ImageUrl { get; set; }
 
     public bool IsActive { get; set; } = true;
