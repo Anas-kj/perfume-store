@@ -22,13 +22,14 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
     {
         var userId = currentUser.RequireId();
 
-        var billable = db.Orders.Where(o =>
-            o.UserId == userId && o.Status != OrderStatus.Cancelled);
+        var customerOrders = db.Orders.Where(o =>
+            o.UserId == userId &&
+            o.Status != OrderStatus.Cancelled);
 
-        var totals = await billable
-            .GroupBy(_ => 1)
-            .Select(g => new { Count = g.Count(), Sum = g.Sum(o => (decimal?)o.Total) ?? 0m })
-            .FirstOrDefaultAsync(ct);
+        var billable = customerOrders.Where(o =>
+            o.Status == OrderStatus.Paid ||
+            o.Status == OrderStatus.Shipped ||
+            o.Status == OrderStatus.Delivered);
 
         var recent = await db.Orders.AsNoTracking()
             .Where(o => o.UserId == userId)
@@ -39,8 +40,8 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
 
         return Ok(new CustomerDashboardDto
         {
-            TotalOrders = totals?.Count ?? 0,
-            TotalSpent = totals?.Sum ?? 0m,
+            TotalOrders = await customerOrders.CountAsync(ct),
+            TotalSpent = await billable.SumAsync(o => (decimal?)o.Total, ct) ?? 0m,
             WishlistCount = await db.WishlistItems.CountAsync(w => w.UserId == userId, ct),
             CartCount = await db.CartItems.Where(c => c.UserId == userId)
                 .SumAsync(c => (int?)c.Quantity, ct) ?? 0,
@@ -54,7 +55,10 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
     public async Task<ActionResult<AdminDashboardDto>> Admin(CancellationToken ct)
     {
         var startOfThisMonth = StartOfMonth(DateTime.UtcNow);
-        var billable = db.Orders.Where(o => o.Status != OrderStatus.Cancelled);
+        var billable = db.Orders.Where(o =>
+            o.Status == OrderStatus.Paid ||
+            o.Status == OrderStatus.Shipped ||
+            o.Status == OrderStatus.Delivered);
 
         var byStatus = await db.Orders
             .GroupBy(o => o.Status)
@@ -62,7 +66,10 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
             .ToListAsync(ct);
 
         var topPerfumes = await db.OrderItems
-            .Where(i => i.Order.Status != OrderStatus.Cancelled)
+            .Where(i =>
+                i.Order.Status == OrderStatus.Paid ||
+                i.Order.Status == OrderStatus.Shipped ||
+                i.Order.Status == OrderStatus.Delivered)
             .GroupBy(i => new { i.PerfumeId, i.Perfume.Name, BrandName = i.Perfume.Brand.Name })
             .Select(g => new TopPerfumeDto
             {
