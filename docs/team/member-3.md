@@ -87,12 +87,12 @@ Pending → Paid → Shipped → Delivered
   in one place.
 - **Who calculates the dashboard numbers?** The database, with `GroupBy` and `Sum`. The server only
   fills in empty months so the chart always shows six.
-- **Do cancelled orders count as revenue?** No.
+- **Do unpaid or cancelled orders count as revenue?** No. Only paid, shipped and delivered orders do.
 - **Is payment real?** No. An admin marks the order as paid. A payment service is future work.
 
 ## Your tests
 
-`OrderServiceTests.cs` (8), `Api/CartOrdersAndDashboardTests.cs` (7) and
+`OrderServiceTests.cs` (8), `Api/CartOrdersAndDashboardTests.cs` (8) and
 `e2e/member-3-orders.spec.ts` (4).
 
 ```bash
