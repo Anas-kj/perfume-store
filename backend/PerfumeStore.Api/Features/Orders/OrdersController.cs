@@ -28,7 +28,6 @@ public class OrdersController(
         return CreatedAtAction(nameof(GetById), new { id = orderId }, order);
     }
 
-    /// <summary>The signed-in customer's own orders.</summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<OrderSummaryDto>>> GetMine(CancellationToken ct)
     {
@@ -46,7 +45,6 @@ public class OrdersController(
     {
         var order = await LoadDetailAsync(id, ct);
 
-        // A customer may only read their own order; an admin may read any.
         var ownerId = await db.Orders.AsNoTracking()
             .Where(o => o.Id == id).Select(o => o.UserId).FirstAsync(ct);
 

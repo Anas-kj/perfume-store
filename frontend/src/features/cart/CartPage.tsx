@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { EmptyState, ErrorState, Loading, PageHeading } from '../../components/ui/Feedback'
+import { PageContainer } from '../../components/ui/PageContainer'
 import { ProductThumb } from '../../components/ui/ProductVisual'
 import { QuantityStepper } from '../../components/ui/QuantityStepper'
 import { DANGER_BUTTON, PANEL_CLASSES } from '../../components/ui/styles'
@@ -14,26 +15,23 @@ export default function CartPage() {
   const cart = useCart()
 
   return (
-    <div className="px-[5%] py-10 md:py-14">
-      <div className="mx-auto flex max-w-content flex-col gap-10">
-        <PageHeading eyebrow="YOUR SELECTION" title="Your cart" />
-        {cart.isPending ? (
-          <Loading label="Loading your cart…" />
-        ) : cart.isError ? (
-          <ErrorState error={cart.error} onRetry={() => cart.refetch()} />
-        ) : cart.data.items.length === 0 ? (
-          <EmptyState title="Your cart is empty" action={<Button to="/perfumes">Browse perfumes</Button>}>
-            Saved something earlier? It is waiting in your wishlist.
-          </EmptyState>
-        ) : (
-          <CartContents cart={cart.data} />
-        )}
-      </div>
-    </div>
+    <PageContainer>
+      <PageHeading eyebrow="YOUR SELECTION" title="Your cart" />
+      {cart.isPending ? (
+        <Loading label="Loading your cart…" />
+      ) : cart.isError ? (
+        <ErrorState error={cart.error} onRetry={() => cart.refetch()} />
+      ) : cart.data.items.length === 0 ? (
+        <EmptyState title="Your cart is empty" action={<Button to="/perfumes">Browse perfumes</Button>}>
+          Saved something earlier? It is waiting in your wishlist.
+        </EmptyState>
+      ) : (
+        <CartContents cart={cart.data} />
+      )}
+    </PageContainer>
   )
 }
 
-/** Explains why the + button is disabled. */
 function limitNote({ quantity, stockQty }: CartItem) {
   if (stockQty === 0) return 'Out of stock — remove it to check out'
   if (quantity > stockQty) return `Only ${stockQty} left — lower the quantity to check out`

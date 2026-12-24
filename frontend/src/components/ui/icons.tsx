@@ -1,9 +1,5 @@
 import type { SVGProps } from 'react'
 
-/**
- * Inline, stroked line icons. All are decorative — the interactive element that
- * wraps them carries the accessible name.
- */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number }
 
 function Icon({ size = 20, children, ...props }: IconProps) {
@@ -56,15 +52,6 @@ export function BagIcon(props: IconProps) {
     <Icon strokeWidth={1.8} {...props}>
       <path d="M6 7h12l-1 13H7L6 7z" />
       <path d="M9 7a3 3 0 016 0" />
-    </Icon>
-  )
-}
-
-export function ArrowIcon(props: IconProps) {
-  return (
-    <Icon strokeWidth={1.8} {...props}>
-      <path d="M4 12h15" />
-      <path d="M13 6l6 6-6 6" />
     </Icon>
   )
 }

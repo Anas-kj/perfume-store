@@ -18,14 +18,7 @@ public class AuthService(
 
         if (await db.Users.AnyAsync(u => u.Email == email, ct))
         {
-            // Field-keyed so the frontend renders this under the email input.
-            throw new ConflictException("That email is already registered.")
-            {
-                Errors = new Dictionary<string, string[]>
-                {
-                    ["email"] = ["That email is already registered."]
-                }
-            };
+            throw new ConflictException("email", "That email is already registered.");
         }
 
         var user = new User
@@ -47,8 +40,6 @@ public class AuthService(
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
-        // Same message whether the email is unknown or the password is wrong, so the
-        // endpoint cannot be used to enumerate registered accounts.
         if (user is null)
             throw new DomainValidationException("Email or password is incorrect.");
 

@@ -2,8 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PerfumeStore.Api.Features.Catalog;
 
-// ---------- Brand ----------
-
 public class BrandDto
 {
     public int Id { get; init; }
@@ -33,8 +31,6 @@ public class BrandRequest
     public string? Description { get; set; }
 }
 
-// ---------- Category ----------
-
 public class CategoryDto
 {
     public int Id { get; init; }
@@ -53,8 +49,6 @@ public class CategoryRequest
     [StringLength(1000)]
     public string? Description { get; set; }
 }
-
-// ---------- Perfume ----------
 
 public class PerfumeListItemDto
 {
@@ -126,12 +120,10 @@ public class PerfumeQuery
     public decimal? MaxPrice { get; set; }
     public string? Concentration { get; set; }
 
-    /// <summary>newest | price_asc | price_desc | rating | name</summary>
     public string? Sort { get; set; }
 
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 12;
 
-    /// <summary>Admin-only: include soft-deleted perfumes.</summary>
     public bool IncludeInactive { get; set; }
 }

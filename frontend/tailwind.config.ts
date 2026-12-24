@@ -1,9 +1,5 @@
 import type { Config } from 'tailwindcss'
 
-/**
- * Maison Saffra design tokens.
- * Components reference these names — never raw hex values.
- */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -25,9 +21,7 @@ export default {
           'rose-ink': '#7E3A48',
         },
         error: '#9B2C2C',
-        // Bottle illustration parts (applied as SVG fill/stroke utilities).
         bottle: { cap: '#C9A45C', collar: '#A9853F' },
-        // Segmented tab track on the login page.
         track: '#F3ECE0',
       },
       fontFamily: {
@@ -47,7 +41,6 @@ export default {
       letterSpacing: {
         logo: '0.18em',
         maison: '0.3em',
-        eyebrow: '0.32em',
         column: '0.2em',
         tag: '0.08em',
       },

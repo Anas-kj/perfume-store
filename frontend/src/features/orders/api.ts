@@ -31,8 +31,6 @@ export function useUpdateOrderStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: number; status: OrderStatus }) =>
       api.put(`/orders/${id}/status`, { status }),
-    // Refreshes on failure too: a rejected change usually means the list was out of date.
-    // Cancelling returns stock, so the catalogue is stale as well.
     onSettled: () => {
       void queryClient.invalidateQueries()
     },

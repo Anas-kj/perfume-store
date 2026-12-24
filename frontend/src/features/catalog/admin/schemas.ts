@@ -34,7 +34,6 @@ export const perfumeSchema = z.object({
     .number('Enter a price')
     .min(0.01, 'Price must be more than 0')
     .max(100_000, 'Price must be 100,000 or less')
-    // The database stores two decimals, so more would be silently rounded.
     .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6, 'Use at most 2 decimals'),
   volumeMl: z.coerce
     .number('Enter a size')
@@ -51,6 +50,5 @@ export const perfumeSchema = z.object({
   isActive: z.boolean(),
 })
 
-/** The API treats a missing value as "none", but validates an empty string. */
 export const emptyToNull = <T extends object>(values: T) =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === '' ? null : value]))

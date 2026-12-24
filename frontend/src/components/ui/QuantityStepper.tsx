@@ -11,7 +11,6 @@ export function QuantityStepper({
   value: number
   max: number
   onChange: (value: number) => void
-  /** Product name, used in the button labels. */
   label: string
   disabled?: boolean
 }) {
@@ -22,7 +21,6 @@ export function QuantityStepper({
         className={STEP}
         aria-label={`Decrease quantity of ${label}`}
         disabled={disabled || value <= 1}
-        // Stock may have dropped below what is in the cart, so step down to it in one go.
         onClick={() => onChange(Math.max(1, Math.min(value - 1, max)))}
       >
         −

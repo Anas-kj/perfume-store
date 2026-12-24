@@ -15,7 +15,6 @@ export function StarRating({ rating, size = 16 }: { rating: number; size?: numbe
   )
 }
 
-/** Radio group drawn as stars, so it works with the keyboard for free. */
 export function StarInput({
   value,
   onChange,

@@ -5,32 +5,22 @@ using PerfumeStore.Api.Domain;
 
 namespace PerfumeStore.Api.Features.Orders;
 
-/// <summary>
-/// Checkout and order-status rules. Kept out of the controller so the money-handling
-/// logic (totals, stock decrement) can be unit tested directly.
-/// </summary>
 public class OrderService(AppDbContext db)
 {
     public const decimal FreeShippingThreshold = 300m;
     public const decimal StandardShippingFee = 15m;
 
-    /// <summary>Flat fee below the free-shipping threshold, free above it.</summary>
     public static decimal CalculateShippingFee(decimal subtotal)
         => subtotal >= FreeShippingThreshold ? 0m : StandardShippingFee;
 
-    /// <summary>
-    /// Converts the caller's cart into an order inside a single transaction: re-validates
-    /// every line against live stock and price, decrements stock, snapshots unit prices,
-    /// and clears the cart. Either all of that happens or none of it does.
-    /// </summary>
     public async Task<int> CheckoutAsync(
         int userId, CheckoutRequest request, CancellationToken ct)
     {
         var address = request.ShippingAddress.Trim();
         if (address.Length is < 10 or > 500)
-            throw new DomainValidationException("shippingAddress", "Shipping address must be 10-500 characters.");
+            throw new DomainValidationException(
+                "shippingAddress", "Shipping address must be 10-500 characters.");
 
-        // Protect the stock read as well as the write when two customers check out together.
         await using var tx = await db.Database.BeginStockTransactionAsync(ct);
 
         var cartItems = await db.CartItems
@@ -46,8 +36,6 @@ public class OrderService(AppDbContext db)
         if (unavailable is not null)
             throw new DomainValidationException($"{unavailable.Perfume.Name} is no longer available.");
 
-        // Re-check stock at checkout time: it may have been sold to someone else
-        // since the item was added to the cart.
         var shortfalls = cartItems
             .Where(c => c.Quantity > c.Perfume.StockQty)
             .Select(c => c.Perfume.StockQty == 0
@@ -95,7 +83,6 @@ public class OrderService(AppDbContext db)
         return order.Id;
     }
 
-    /// <summary>Only forward transitions are allowed; a delivered or cancelled order is final.</summary>
     public static void EnsureTransitionAllowed(OrderStatus from, OrderStatus to)
     {
         if (from == to) return;
@@ -117,7 +104,6 @@ public class OrderService(AppDbContext db)
         }
     }
 
-    /// <summary>Cancelling returns reserved stock to the catalogue.</summary>
     public async Task UpdateStatusAsync(int orderId, OrderStatus status, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginStockTransactionAsync(ct);

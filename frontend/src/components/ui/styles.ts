@@ -1,4 +1,3 @@
-/** Class strings shared by plain form controls, tables and panels. */
 export const INPUT_CLASSES =
   'h-[50px] w-full rounded-field border border-line-strong bg-ivory px-4 text-[15px] text-ink outline-none focus:border-gold'
 

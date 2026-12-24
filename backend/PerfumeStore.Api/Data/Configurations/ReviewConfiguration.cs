@@ -20,7 +20,6 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // One review per customer per perfume.
         b.HasIndex(x => new { x.UserId, x.PerfumeId }).IsUnique();
 
         b.ToTable(t => t.HasCheckConstraint("CK_Review_Rating", "[Rating] BETWEEN 1 AND 5"));

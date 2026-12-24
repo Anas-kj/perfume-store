@@ -17,7 +17,6 @@ import { money } from '../../lib/format'
 import type { MonthlyPoint, StatusSlice, TopPerfume } from '../../types/api'
 import { STATUS_COLORS } from '../orders/status'
 
-/** SVG attributes cannot use Tailwind classes, so these repeat the theme's tokens. */
 const SERIES = '#A87C2E'
 const GRID = '#E8DFD1'
 const TICK = { fill: '#6E6458', fontSize: 12 }
@@ -33,7 +32,6 @@ function NoData({ children }: { children: string }) {
   return <p className="py-14 text-center text-body text-muted">{children}</p>
 }
 
-/** The same numbers as text, for screen readers and anyone who wants exact values. */
 function ChartData({ columns, rows }: { columns: [string, string]; rows: [string, ReactNode][] }) {
   return (
     <details className="text-[13px] text-muted">
@@ -116,7 +114,6 @@ export function StatusChart({ slices }: { slices: StatusSlice[] }) {
   const total = slices.reduce((sum, slice) => sum + slice.count, 0)
   if (total === 0) return <NoData>No orders yet.</NoData>
 
-  // Empty statuses stay in the legend but get no slice.
   const data = slices
     .filter((slice) => slice.count > 0)
     .map((slice) => ({ ...slice, fill: STATUS_COLORS[slice.status] }))

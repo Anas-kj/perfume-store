@@ -16,8 +16,6 @@ public class Perfume
     public int StockQty { get; set; }
     public string? ImageUrl { get; set; }
 
-    /// <summary>Soft-delete flag. Inactive perfumes stay queryable so historical
-    /// <see cref="OrderItem"/> rows keep resolving to a real product.</summary>
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

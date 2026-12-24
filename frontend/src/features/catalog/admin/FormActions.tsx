@@ -1,6 +1,6 @@
 import { Button } from '../../../components/ui/Button'
+import { FormError } from '../../../components/ui/FormError'
 
-/** Form-level error plus the Cancel/Save pair at the foot of every admin form. */
 export function FormActions({
   error,
   saving,
@@ -12,11 +12,7 @@ export function FormActions({
 }) {
   return (
     <>
-      {error && (
-        <p role="alert" className="text-[13px] text-error">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="secondary" size="md" onClick={onCancel}>
           Cancel

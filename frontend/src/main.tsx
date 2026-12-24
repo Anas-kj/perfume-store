@@ -12,7 +12,6 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
-      // A 4xx will fail the same way again; only retry outages.
       retry: (failures, error) => failures < 2 && (normalizeApiError(error).status ?? 500) >= 500,
     },
   },

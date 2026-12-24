@@ -1,11 +1,11 @@
-import { useAddToCart } from '../../features/cart/api'
-import { usePerfumes } from '../../features/catalog/api'
+import { useAddToCart } from '../cart/api'
+import { usePerfumes } from '../catalog/api'
 import { CONCENTRATION_LABELS, money } from '../../lib/format'
-import { ProductVisual } from '../ui/ProductVisual'
-import { Button } from '../ui/Button'
-import { Eyebrow } from '../ui/SectionHeading'
+import { FactList } from '../../components/ui/FactList'
+import { ProductVisual } from '../../components/ui/ProductVisual'
+import { Button } from '../../components/ui/Button'
+import { Eyebrow } from '../../components/ui/SectionHeading'
 
-/** Features whichever perfume was added to the catalogue last. */
 export function Spotlight() {
   const featured = usePerfumes({ sort: 'newest', pageSize: 1 }).data?.items[0]
   const { addToCart, isPending } = useAddToCart()
@@ -33,17 +33,7 @@ export function Spotlight() {
             New from {featured.brandName}.
           </p>
 
-          <dl className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
-            {facts.map((fact) => (
-              <div
-                key={fact.label}
-                className="flex flex-col gap-[6px] rounded-field border border-line bg-ivory p-4"
-              >
-                <dt className="text-[11px] tracking-column text-subtle">{fact.label}</dt>
-                <dd className="text-[15px]">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <FactList facts={facts} />
 
           <div className="mt-2 flex flex-wrap items-center gap-[14px]">
             <span className="mr-[10px] text-[26px] font-semibold">{money(featured.price)}</span>

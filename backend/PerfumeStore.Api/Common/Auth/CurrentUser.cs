@@ -4,7 +4,6 @@ using PerfumeStore.Api.Domain;
 
 namespace PerfumeStore.Api.Common.Auth;
 
-/// <summary>Reads the authenticated caller out of the JWT claims.</summary>
 public interface ICurrentUser
 {
     int? Id { get; }

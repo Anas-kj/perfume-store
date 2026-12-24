@@ -3,20 +3,19 @@ import { Route, Routes } from 'react-router-dom'
 import { AccountLayout, AdminLayout } from './components/layout/SectionLayout'
 import { StoreLayout } from './components/layout/StoreLayout'
 import { Loading } from './components/ui/Feedback'
+import LoginPage from './features/auth/LoginPage'
 import CartPage from './features/cart/CartPage'
 import CheckoutPage from './features/cart/CheckoutPage'
 import WishlistPage from './features/cart/WishlistPage'
+import LandingPage from './features/landing/LandingPage'
 import CatalogPage from './features/catalog/CatalogPage'
 import PerfumeDetailPage from './features/catalog/PerfumeDetailPage'
 import OrderDetailPage from './features/orders/OrderDetailPage'
 import OrderHistoryPage from './features/orders/OrderHistoryPage'
-import { NotFoundPage } from './pages/ErrorPages'
-import LandingPage from './pages/LandingPage'
-import LoginPage from './pages/LoginPage'
+import { NotFoundPage } from './routes/ErrorPages'
 import { AdminRoute, ProtectedRoute } from './routes/guards'
 import { ScrollManager } from './routes/ScrollManager'
 
-// Charts and admin tools are large and most visitors never open them.
 const CustomerDashboard = lazy(() => import('./features/dashboard/CustomerDashboard'))
 const AdminDashboard = lazy(() => import('./features/dashboard/AdminDashboard'))
 const OrdersAdmin = lazy(() => import('./features/orders/OrdersAdmin'))

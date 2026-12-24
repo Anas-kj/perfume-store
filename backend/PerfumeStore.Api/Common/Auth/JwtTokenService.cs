@@ -27,7 +27,6 @@ public class JwtTokenService(IOptions<JwtSettings> options) : IJwtTokenService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.FullName),
-            // Role claim is what [Authorize(Roles = "Admin")] reads.
             new(ClaimTypes.Role, user.Role.ToString())
         };
 

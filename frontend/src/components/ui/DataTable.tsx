@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-/** Horizontally scrollable table shell used by every admin list. */
 export function DataTable({
   caption,
   columns,

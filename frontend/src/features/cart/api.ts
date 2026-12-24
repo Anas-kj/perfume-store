@@ -26,7 +26,6 @@ export function useWishlist() {
   })
 }
 
-/** Every cart endpoint answers with the whole cart, so the cache is replaced directly. */
 function useCartMutation<T>(send: (input: T) => Promise<{ data: Cart }>) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -67,7 +66,6 @@ export function useMoveToCart() {
   }
 }
 
-/** Runs an action for signed-in customers and sends everyone else to log in first. */
 function useRequireLogin() {
   const { user } = useAuth()
   const navigate = useNavigate()

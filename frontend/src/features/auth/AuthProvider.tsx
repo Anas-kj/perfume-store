@@ -12,7 +12,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     clearSession()
     setUser(null)
-    // Cached carts and orders belong to the person who just left.
     queryClient.clear()
   }, [queryClient])
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useBrands } from '../../features/catalog/api'
-import { Eyebrow } from '../ui/SectionHeading'
+import { useBrands } from '../catalog/api'
+import { Eyebrow } from '../../components/ui/SectionHeading'
 
 export function BrandStrip() {
   const brands = useBrands().data ?? []

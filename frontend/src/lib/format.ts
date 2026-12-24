@@ -8,7 +8,6 @@ export function money(amount: number) {
   })}`
 }
 
-/** SQLite drops the UTC marker, so dates without a zone are read as UTC. */
 export function formatDate(value: string) {
   const utc = /(Z|[+-]\d\d:\d\d)$/.test(value) ? value : `${value}Z`
   return new Date(utc).toLocaleDateString('en-GB', {

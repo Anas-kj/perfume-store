@@ -1,14 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using PerfumeStore.Api.Common.Errors;
 
 namespace PerfumeStore.Api.Common.Errors;
 
-/// <summary>
-/// Single exit point for every unhandled exception. Known domain exceptions become their
-/// intended status with a field-keyed body; anything else is logged in full server-side and
-/// returned as a generic 500 so internals never reach the client.
-/// </summary>
 public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
 {
     private static readonly JsonSerializerOptions JsonOptions =
@@ -34,9 +28,10 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
             return;
         }
 
-        var (status, title, detail, errors) = Describe(ex);
+        var known = ex as AppException;
+        var status = known?.StatusCode ?? StatusCodes.Status500InternalServerError;
 
-        if (status >= 500)
+        if (known is null)
         {
             logger.LogError(ex, "Unhandled exception on {Method} {Path}",
                 context.Request.Method, context.Request.Path);
@@ -47,51 +42,18 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
                 status, context.Request.Method, context.Request.Path, ex.Message);
         }
 
+        var problem = known?.Errors is { } errors
+            ? new ValidationProblemDetails(errors)
+            : new ProblemDetails();
+
+        problem.Status = status;
+        problem.Title = known?.Title ?? "Server error";
+        problem.Detail = known?.Message ?? "An unexpected error occurred. Please try again.";
+        problem.Instance = context.Request.Path;
+
         context.Response.StatusCode = status;
         context.Response.ContentType = "application/problem+json";
-
-        object problem = errors is null
-            ? new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = detail,
-                Instance = context.Request.Path
-            }
-            : new ValidationProblemDetails(errors)
-            {
-                Status = status,
-                Title = title,
-                Detail = detail,
-                Instance = context.Request.Path
-            };
-
-        await context.Response.WriteAsync(JsonSerializer.Serialize(problem, JsonOptions));
+        await context.Response.WriteAsync(
+            JsonSerializer.Serialize(problem, problem.GetType(), JsonOptions));
     }
-
-    private static (int Status, string Title, string Detail, IDictionary<string, string[]>? Errors)
-        Describe(Exception ex) => ex switch
-    {
-        DomainValidationException e =>
-            (e.StatusCode, "Validation failed", e.Message, e.Errors),
-        ConflictException e =>
-            (e.StatusCode, "Conflict", e.Message, e.Errors),
-        AppException e =>
-            (e.StatusCode, ReasonFor(e.StatusCode), e.Message, null),
-        _ => (StatusCodes.Status500InternalServerError, "Server error",
-              "An unexpected error occurred. Please try again.", null)
-    };
-
-    private static string ReasonFor(int status) => status switch
-    {
-        StatusCodes.Status404NotFound => "Not found",
-        StatusCodes.Status403Forbidden => "Forbidden",
-        _ => "Request failed"
-    };
-}
-
-public static class ExceptionMiddlewareExtensions
-{
-    public static IApplicationBuilder UseAppExceptionHandler(this IApplicationBuilder app)
-        => app.UseMiddleware<ExceptionMiddleware>();
 }

@@ -6,7 +6,6 @@ namespace PerfumeStore.Api.Common;
 
 public static partial class Slugger
 {
-    /// <summary>Turns "Oud Al Layl 50ml" into "oud-al-layl-50ml".</summary>
     public static string Slugify(string input)
     {
         var normalized = input.Trim().ToLowerInvariant().Normalize(NormalizationForm.FormD);

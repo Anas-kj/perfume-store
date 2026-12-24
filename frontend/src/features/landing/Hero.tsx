@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../ui/Button'
-import { Eyebrow } from '../ui/SectionHeading'
-import { ProductVisual } from '../ui/ProductVisual'
+import { Button } from '../../components/ui/Button'
+import { Eyebrow } from '../../components/ui/SectionHeading'
+import { ProductVisual } from '../../components/ui/ProductVisual'
 import { cn } from '../../lib/cn'
 
 type Slide = {
   eyebrow: string
   titleLines: [string, string]
   body: string
-  /** The perfume shown alongside the copy. Slug must match the seeded catalogue. */
   product: { id: number; name: string; slug: string; imageUrl: string | null }
 }
 

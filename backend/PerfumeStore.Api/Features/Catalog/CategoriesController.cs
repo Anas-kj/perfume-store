@@ -93,20 +93,13 @@ public class CategoriesController(AppDbContext db) : ControllerBase
             .AnyAsync(c => c.Slug == slug && (excludeId == null || c.Id != excludeId), ct);
 
         if (taken)
-            throw new ConflictException("A category with that name already exists.")
-            {
-                Errors = new Dictionary<string, string[]>
-                {
-                    ["name"] = ["A category with that name already exists."]
-                }
-            };
+            throw new ConflictException("name", "A category with that name already exists.");
     }
 
     private async Task<CategoryDto> ReloadAsync(int id, CancellationToken ct)
         => await db.Categories.AsNoTracking().Where(c => c.Id == id)
             .Select(Projection).FirstAsync(ct);
 
-    // Expression (not a method) so EF Core can translate it into SQL.
     private static readonly Expression<Func<Category, CategoryDto>> Projection = c => new CategoryDto
     {
         Id = c.Id,

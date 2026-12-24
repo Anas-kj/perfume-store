@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,6 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
     public async Task<ActionResult<CustomerDashboardDto>> Customer(CancellationToken ct)
     {
         var userId = currentUser.RequireId();
-        var since = StartOfMonth(DateTime.UtcNow.AddMonths(-(MonthsOfHistory - 1)));
 
         var billable = db.Orders.Where(o =>
             o.UserId == userId && o.Status != OrderStatus.Cancelled);
@@ -30,33 +30,11 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
             .Select(g => new { Count = g.Count(), Sum = g.Sum(o => (decimal?)o.Total) ?? 0m })
             .FirstOrDefaultAsync(ct);
 
-        // Aggregated in SQL, then padded in memory so months with no orders still
-        // appear on the chart as zero rather than being dropped.
-        var monthly = await billable
-            .Where(o => o.PlacedAt >= since)
-            .GroupBy(o => new { o.PlacedAt.Year, o.PlacedAt.Month })
-            .Select(g => new
-            {
-                g.Key.Year,
-                g.Key.Month,
-                Value = g.Sum(o => o.Total),
-                OrderCount = g.Count()
-            })
-            .ToListAsync(ct);
-
         var recent = await db.Orders.AsNoTracking()
             .Where(o => o.UserId == userId)
             .OrderByDescending(o => o.PlacedAt)
             .Take(5)
-            .Select(o => new RecentOrderDto
-            {
-                Id = o.Id,
-                OrderNumber = o.OrderNumber,
-                Status = o.Status.ToString(),
-                Total = o.Total,
-                PlacedAt = o.PlacedAt,
-                CustomerName = o.User.FullName
-            })
+            .Select(RecentOrderProjection)
             .ToListAsync(ct);
 
         return Ok(new CustomerDashboardDto
@@ -66,8 +44,7 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
             WishlistCount = await db.WishlistItems.CountAsync(w => w.UserId == userId, ct),
             CartCount = await db.CartItems.Where(c => c.UserId == userId)
                 .SumAsync(c => (int?)c.Quantity, ct) ?? 0,
-            SpendByMonth = BuildMonthlySeries(
-                monthly.Select(m => (m.Year, m.Month, m.Value, m.OrderCount))),
+            SpendByMonth = await MonthlySeriesAsync(billable, ct),
             RecentOrders = recent
         });
     }
@@ -76,23 +53,8 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
     [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<ActionResult<AdminDashboardDto>> Admin(CancellationToken ct)
     {
-        var now = DateTime.UtcNow;
-        var startOfThisMonth = StartOfMonth(now);
-        var since = StartOfMonth(now.AddMonths(-(MonthsOfHistory - 1)));
-
+        var startOfThisMonth = StartOfMonth(DateTime.UtcNow);
         var billable = db.Orders.Where(o => o.Status != OrderStatus.Cancelled);
-
-        var monthly = await billable
-            .Where(o => o.PlacedAt >= since)
-            .GroupBy(o => new { o.PlacedAt.Year, o.PlacedAt.Month })
-            .Select(g => new
-            {
-                g.Key.Year,
-                g.Key.Month,
-                Value = g.Sum(o => o.Total),
-                OrderCount = g.Count()
-            })
-            .ToListAsync(ct);
 
         var byStatus = await db.Orders
             .GroupBy(o => o.Status)
@@ -130,15 +92,7 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
         var recent = await db.Orders.AsNoTracking()
             .OrderByDescending(o => o.PlacedAt)
             .Take(8)
-            .Select(o => new RecentOrderDto
-            {
-                Id = o.Id,
-                OrderNumber = o.OrderNumber,
-                Status = o.Status.ToString(),
-                Total = o.Total,
-                PlacedAt = o.PlacedAt,
-                CustomerName = o.User.FullName
-            })
+            .Select(RecentOrderProjection)
             .ToListAsync(ct);
 
         return Ok(new AdminDashboardDto
@@ -150,10 +104,7 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
             TotalOrders = await db.Orders.CountAsync(ct),
             TotalCustomers = await db.Users.CountAsync(u => u.Role == UserRole.Customer, ct),
             ActivePerfumes = await db.Perfumes.CountAsync(p => p.IsActive, ct),
-            RevenueByMonth = BuildMonthlySeries(
-                monthly.Select(m => (m.Year, m.Month, m.Value, m.OrderCount))),
-            // Every status is listed, including those with zero orders, so the donut
-            // chart's legend stays stable as orders move through fulfilment.
+            RevenueByMonth = await MonthlySeriesAsync(billable, ct),
             OrdersByStatus = Enum.GetValues<OrderStatus>()
                 .Select(s => new StatusSliceDto
                 {
@@ -170,32 +121,49 @@ public class DashboardController(AppDbContext db, ICurrentUser currentUser) : Co
     private static DateTime StartOfMonth(DateTime value)
         => new(value.Year, value.Month, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    /// <summary>
-    /// Expands sparse SQL groupings into a dense, chronologically ordered series covering
-    /// the last <see cref="MonthsOfHistory"/> months.
-    /// </summary>
-    private static List<MonthlyPointDto> BuildMonthlySeries(
-        IEnumerable<(int Year, int Month, decimal Value, int OrderCount)> rows)
+    private static async Task<List<MonthlyPointDto>> MonthlySeriesAsync(
+        IQueryable<Order> orders, CancellationToken ct)
     {
-        var lookup = rows.ToDictionary(r => (r.Year, r.Month), r => (r.Value, r.OrderCount));
-        var series = new List<MonthlyPointDto>(MonthsOfHistory);
-        var cursor = StartOfMonth(DateTime.UtcNow.AddMonths(-(MonthsOfHistory - 1)));
+        var firstMonth = StartOfMonth(DateTime.UtcNow).AddMonths(-(MonthsOfHistory - 1));
 
-        for (var i = 0; i < MonthsOfHistory; i++)
-        {
-            lookup.TryGetValue((cursor.Year, cursor.Month), out var found);
-
-            series.Add(new MonthlyPointDto
+        var totals = await orders
+            .Where(o => o.PlacedAt >= firstMonth)
+            .GroupBy(o => new { o.PlacedAt.Year, o.PlacedAt.Month })
+            .Select(g => new
             {
-                Month = cursor.ToString("yyyy-MM", CultureInfo.InvariantCulture),
-                Label = cursor.ToString("MMM", CultureInfo.InvariantCulture),
-                Value = found.Value,
-                OrderCount = found.OrderCount
-            });
+                g.Key.Year,
+                g.Key.Month,
+                Value = g.Sum(o => o.Total),
+                OrderCount = g.Count()
+            })
+            .ToListAsync(ct);
 
-            cursor = cursor.AddMonths(1);
-        }
+        return Enumerable.Range(0, MonthsOfHistory)
+            .Select(offset => firstMonth.AddMonths(offset))
+            .Select(month =>
+            {
+                var total = totals.FirstOrDefault(
+                    t => t.Year == month.Year && t.Month == month.Month);
 
-        return series;
+                return new MonthlyPointDto
+                {
+                    Month = month.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+                    Label = month.ToString("MMM", CultureInfo.InvariantCulture),
+                    Value = total?.Value ?? 0m,
+                    OrderCount = total?.OrderCount ?? 0
+                };
+            })
+            .ToList();
     }
+
+    private static readonly Expression<Func<Order, RecentOrderDto>> RecentOrderProjection =
+        o => new RecentOrderDto
+        {
+            Id = o.Id,
+            OrderNumber = o.OrderNumber,
+            Status = o.Status.ToString(),
+            Total = o.Total,
+            PlacedAt = o.PlacedAt,
+            CustomerName = o.User.FullName
+        };
 }

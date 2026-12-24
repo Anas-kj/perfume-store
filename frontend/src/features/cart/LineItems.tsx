@@ -3,7 +3,6 @@ import { ProductThumb } from '../../components/ui/ProductVisual'
 import { money } from '../../lib/format'
 import type { CartItem, OrderItem } from '../../types/api'
 
-/** Read-only product lines for the drawer, checkout summary and receipts. */
 export function LineItems({
   items,
   onNavigate,

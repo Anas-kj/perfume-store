@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 
 type Variant = 'primary' | 'secondary'
-type Size = 'sm' | 'md' | 'lg' | 'xl'
+type Size = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-ink text-ivory hover:opacity-90',
@@ -14,7 +14,6 @@ const SIZES: Record<Size, string> = {
   sm: 'h-11 px-[18px] text-[13px]',
   md: 'h-12 px-[26px] text-[14px]',
   lg: 'h-[52px] px-[30px] text-[15px]',
-  xl: 'h-[54px] px-[30px] text-[15px]',
 }
 
 type ButtonProps = {
@@ -22,10 +21,7 @@ type ButtonProps = {
   variant?: Variant
   size?: Size
   className?: string
-  /** Renders a react-router `Link`. */
   to?: string
-  /** Renders an anchor — use for in-page section links. */
-  href?: string
   type?: 'button' | 'submit'
   onClick?: () => void
   disabled?: boolean
@@ -39,7 +35,6 @@ export function Button({
   size = 'lg',
   className,
   to,
-  href,
   type = 'button',
   onClick,
   disabled,
@@ -58,14 +53,6 @@ export function Button({
       <Link to={to} className={classes} {...rest}>
         {children}
       </Link>
-    )
-  }
-
-  if (href) {
-    return (
-      <a href={href} className={classes} {...rest}>
-        {children}
-      </a>
     )
   }
 

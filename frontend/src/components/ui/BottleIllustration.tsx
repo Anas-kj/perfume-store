@@ -1,17 +1,10 @@
-
 type BottleIllustrationProps = {
-  /** Bottle body fill. */
   color: string
-  /** Second label line, e.g. the product name. Also makes the SVG non-decorative. */
   label?: string
-  /** Adds a gold outline around the body. */
   outlined?: boolean
   className?: string
 }
 
-/**
- * Stand-in for product photography. Swap for an `<img>` once real shots exist.
- */
 export function BottleIllustration({
   color,
   label,

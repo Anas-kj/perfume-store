@@ -7,11 +7,9 @@ type ModalProps = {
   title: string
   onClose: () => void
   children: ReactNode
-  /** `drawer` slides in against the right edge instead of centring. */
   variant?: 'dialog' | 'drawer'
 }
 
-/** Mount to open, unmount to close. The native dialog traps focus and handles Escape. */
 export function Modal({ title, onClose, children, variant = 'dialog' }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()

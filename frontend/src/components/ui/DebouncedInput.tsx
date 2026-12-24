@@ -5,12 +5,10 @@ type DebouncedInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' |
   onCommit: (value: string) => void
 }
 
-/** Reports a value 300 ms after typing stops, so each keystroke does not send a request. */
 export function DebouncedInput({ value, onCommit, ...props }: DebouncedInputProps) {
   const [draft, setDraft] = useState(value)
   const [committed, setCommitted] = useState(value)
 
-  // Follow changes made elsewhere ("Clear filters", Back), but not the echo of our own commit.
   if (value !== committed) {
     setCommitted(value)
     setDraft(value)

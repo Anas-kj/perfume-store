@@ -15,7 +15,6 @@ export default function OrdersAdmin() {
   const [page, setPage] = useState(1)
   const orders = useAllOrders(status, page)
 
-  // Moving the last order off a filtered page leaves that page empty, so step back.
   if (orders.data && !orders.isPlaceholderData && page > 1 && page > orders.data.totalPages) {
     setPage(Math.max(1, orders.data.totalPages))
   }

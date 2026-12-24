@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '../../components/ui/Button'
+import { FormError } from '../../components/ui/FormError'
 import { ErrorState, Loading } from '../../components/ui/Feedback'
 import { Field } from '../../components/ui/Field'
 import { SectionHeading } from '../../components/ui/SectionHeading'
@@ -115,11 +116,7 @@ function ReviewForm({ perfumeId }: { perfumeId: number }) {
       <h3 className="font-display text-[28px] font-medium">Write a review</h3>
       <div>
         <StarInput value={rating} onChange={setRating} />
-        {ratingError && (
-          <p role="alert" className="text-[13px] text-error">
-            {ratingError}
-          </p>
-        )}
+        <FormError message={ratingError} />
       </div>
       <Field label="Comment (optional)" error={commentError}>
         {(ids) => (
@@ -132,11 +129,7 @@ function ReviewForm({ perfumeId }: { perfumeId: number }) {
           />
         )}
       </Field>
-      {create.isError && (
-        <p role="alert" className="text-[13px] text-error">
-          {errorMessage(create.error)}
-        </p>
-      )}
+      <FormError message={create.isError ? errorMessage(create.error) : undefined} />
       <Button type="submit" size="md" disabled={create.isPending} className="self-start">
         Post review
       </Button>

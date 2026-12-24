@@ -1,5 +1,3 @@
-/** Request/response contract shared by every feature. Mirrors the API's DTOs. */
-
 export type Role = 'Admin' | 'Customer'
 
 export type User = {

@@ -21,7 +21,6 @@ import { emptyToNull, perfumeSchema } from './schemas'
 
 type FormProps = { perfume?: PerfumeDetail; onClose: () => void }
 
-/** List rows have no description, so an edit loads the full perfume first. */
 export function PerfumeForm({ perfume, onClose }: { perfume?: Perfume; onClose: () => void }) {
   return (
     <Modal title={perfume ? `Edit ${perfume.name}` : 'Add perfume'} onClose={onClose}>
@@ -41,7 +40,6 @@ function EditPerfume({ slug, onClose }: { slug: string; onClose: () => void }) {
   return <WithOptions perfume={detail.data} onClose={onClose} />
 }
 
-/** The selects need their options before the form can apply its default values. */
 function WithOptions(props: FormProps) {
   const brands = useBrands()
   const categories = useCategories()

@@ -2,6 +2,7 @@ import { startTransition } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { useAuth } from '../../features/auth/useAuth'
+import { PageContainer } from '../ui/PageContainer'
 
 const TAB = 'flex h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors'
 
@@ -22,43 +23,38 @@ const ADMIN_TABS: Tab[] = [
   { label: 'Users', to: '/admin/users' },
 ]
 
-/** Page frame with the pill tabs shared by the account and admin areas. */
 function SectionLayout({ label, tabs }: { label: string; tabs: Tab[] }) {
   const { logout } = useAuth()
   const navigate = useNavigate()
 
   return (
-    <div className="px-[5%] py-10 md:py-14">
-      <div className="mx-auto flex max-w-content flex-col gap-10">
-        <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1 rounded-[28px] bg-track p-1">
-            {tabs.map((tab) => (
-              <NavLink
-                key={tab.to}
-                to={tab.to}
-                end={tab.end}
-                className={({ isActive }) => cn(TAB, isActive ? 'bg-ink text-ivory' : 'text-ink')}
-              >
-                {tab.label}
-              </NavLink>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={cn(TAB, 'text-muted hover:text-ink')}
-            onClick={() => {
-              navigate('/')
-              // The router navigates in a transition. Joining it means the route guard never
-              // sees "signed out" on this page, which would redirect to login instead.
-              startTransition(logout)
-            }}
-          >
-            Log out
-          </button>
-        </nav>
-        <Outlet />
-      </div>
-    </div>
+    <PageContainer>
+      <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-[28px] bg-track p-1">
+          {tabs.map((tab) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              end={tab.end}
+              className={({ isActive }) => cn(TAB, isActive ? 'bg-ink text-ivory' : 'text-ink')}
+            >
+              {tab.label}
+            </NavLink>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={cn(TAB, 'text-muted hover:text-ink')}
+          onClick={() => {
+            navigate('/')
+            startTransition(logout)
+          }}
+        >
+          Log out
+        </button>
+      </nav>
+      <Outlet />
+    </PageContainer>
   )
 }
 

@@ -1,6 +1,5 @@
 import { money } from '../../lib/format'
 
-/** Subtotal, delivery and total. Shared by the cart, checkout and receipts. */
 export function CartTotals({ subtotal, shipping }: { subtotal: number; shipping: number }) {
   return (
     <dl className="flex flex-col gap-3 text-[14px]">

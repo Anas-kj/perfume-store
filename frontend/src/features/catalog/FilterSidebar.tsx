@@ -9,7 +9,6 @@ type FilterSidebarProps = {
   setParam: (key: string, value: string, replace?: boolean) => void
   brands: Brand[]
   categories: Category[]
-  /** Omitted while no filter is active. */
   onClear?: () => void
 }
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useCategories } from '../../features/catalog/api'
-import { SectionHeading } from '../ui/SectionHeading'
+import { useCategories } from '../catalog/api'
+import { SectionHeading } from '../../components/ui/SectionHeading'
 
 export function Collections() {
   const categories = useCategories().data ?? []

@@ -2,13 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PerfumeStore.Api.Common;
 using PerfumeStore.Api.Domain;
+using PerfumeStore.Api.Features.Orders;
 
 namespace PerfumeStore.Api.Data;
 
-/// <summary>
-/// Seeds a demonstrable catalogue plus six months of back-dated orders, so the admin
-/// dashboard charts render real data the first time the application is opened.
-/// </summary>
 public static class DbSeeder
 {
     public const string AdminEmail = "admin@perfumestore.local";
@@ -182,7 +179,6 @@ public static class DbSeeder
             VolumeMl = r.Volume,
             Concentration = r.Conc,
             StockQty = r.Stock,
-            // Served from frontend/public/products.
             ImageUrl = $"/products/{r.Image}.webp",
             IsActive = true,
             CreatedAt = createdAt.AddDays(index * 6)
@@ -216,11 +212,6 @@ public static class DbSeeder
         }).ToList();
     }
 
-    /// <summary>
-    /// Back-dated orders spread across the last six months. Quantities are not deducted
-    /// from <see cref="Perfume.StockQty"/> here: the seeded stock figures already
-    /// represent current on-hand inventory.
-    /// </summary>
     private static List<Order> SeedOrders(List<User> users, List<Perfume> perfumes)
     {
         var customers = users.Where(u => u.Role == UserRole.Customer).ToList();
@@ -252,10 +243,8 @@ public static class DbSeeder
         foreach (var row in rows)
         {
             var customer = customers.First(u => u.Email == row.CustomerEmail);
-            var monthStart = new DateTime(
-                DateTime.UtcNow.AddMonths(-row.MonthsAgo).Year,
-                DateTime.UtcNow.AddMonths(-row.MonthsAgo).Month,
-                1, 0, 0, 0, DateTimeKind.Utc);
+            var month = DateTime.UtcNow.AddMonths(-row.MonthsAgo);
+            var monthStart = new DateTime(month.Year, month.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var placedAt = monthStart.AddDays(row.Day - 1).AddHours(10 + row.Day % 8);
 
             var items = row.Lines.Select(l => new OrderItem
@@ -266,7 +255,7 @@ public static class DbSeeder
             }).ToList();
 
             var subtotal = items.Sum(i => i.UnitPrice * i.Quantity);
-            var shipping = subtotal >= 300m ? 0m : 15m;
+            var shipping = OrderService.CalculateShippingFee(subtotal);
 
             var datePrefix = $"PS-{placedAt:yyyyMMdd}-";
             counters.TryGetValue(datePrefix, out var seq);

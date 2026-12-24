@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from 'react'
+import { FormError } from './FormError'
 
 type FieldIds = { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }
 
-/** Label + control + inline error, wired together with ids. */
 export function Field({
   label,
   error,
@@ -36,11 +36,7 @@ export function Field({
           {hint}
         </p>
       )}
-      {error && (
-        <p id={errorId} role="alert" className="text-[13px] text-error">
-          {error}
-        </p>
-      )}
+      <FormError id={errorId} message={error} />
     </div>
   )
 }

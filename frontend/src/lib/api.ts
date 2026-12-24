@@ -12,7 +12,6 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-/** Runs `handler` whenever the API rejects the token. Returns an unsubscribe function. */
 export function onUnauthorized(handler: () => void) {
   const id = api.interceptors.response.use(undefined, (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) handler()
@@ -29,7 +28,6 @@ export type ApiError = {
   fieldErrors: Record<string, string>
 }
 
-/** Flattens the API's ProblemDetails responses into one predictable shape. */
 export function normalizeApiError(error: unknown): ApiError {
   if (!axios.isAxiosError<ProblemDetails>(error)) {
     return { message: 'Something went wrong. Please try again.', fieldErrors: {} }
@@ -49,7 +47,6 @@ export function normalizeApiError(error: unknown): ApiError {
 
 export const errorMessage = (error: unknown) => normalizeApiError(error).message
 
-/** Shows server-side errors under the inputs that caused them, or on the form as a whole. */
 export function applyApiErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,

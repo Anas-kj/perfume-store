@@ -3,7 +3,6 @@ import { formatDate, money } from '../../lib/format'
 import type { RecentOrder } from '../../types/api'
 import { StatusBadge } from './StatusBadge'
 
-/** A customer's orders as full-width links. */
 export function OrderRows({ orders }: { orders: RecentOrder[] }) {
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">

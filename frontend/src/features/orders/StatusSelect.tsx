@@ -5,7 +5,6 @@ import type { OrderStatus, OrderSummary } from '../../types/api'
 import { useUpdateOrderStatus } from './api'
 import { NEXT_STATUSES } from './status'
 
-/** Offers only the statuses an order may legally move to. */
 export function StatusSelect({
   order,
 }: {

@@ -2,7 +2,6 @@ namespace PerfumeStore.Api.Features.Dashboard;
 
 public class MonthlyPointDto
 {
-    /// <summary>"2026-07" — stable sort key for the chart's x-axis.</summary>
     public string Month { get; init; } = null!;
     public string Label { get; init; } = null!;
     public decimal Value { get; init; }

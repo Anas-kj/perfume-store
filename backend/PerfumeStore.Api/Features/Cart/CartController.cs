@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,43 +8,6 @@ using PerfumeStore.Api.Data;
 using PerfumeStore.Api.Domain;
 
 namespace PerfumeStore.Api.Features.Cart;
-
-public class CartItemDto
-{
-    public int Id { get; init; }
-    public int PerfumeId { get; init; }
-    public string PerfumeName { get; init; } = null!;
-    public string PerfumeSlug { get; init; } = null!;
-    public string BrandName { get; init; } = null!;
-    public string? ImageUrl { get; init; }
-    public decimal UnitPrice { get; init; }
-    public int VolumeMl { get; init; }
-    public int Quantity { get; init; }
-    public int StockQty { get; init; }
-    public decimal LineTotal { get; init; }
-}
-
-public class CartDto
-{
-    public IReadOnlyList<CartItemDto> Items { get; init; } = [];
-    public int TotalQuantity { get; init; }
-    public decimal Subtotal { get; init; }
-}
-
-public class AddCartItemRequest
-{
-    [Range(1, int.MaxValue, ErrorMessage = "Select a perfume.")]
-    public int PerfumeId { get; set; }
-
-    [Range(1, 50, ErrorMessage = "Quantity must be between 1 and 50.")]
-    public int Quantity { get; set; } = 1;
-}
-
-public class UpdateCartItemRequest
-{
-    [Range(1, 50, ErrorMessage = "Quantity must be between 1 and 50.")]
-    public int Quantity { get; set; }
-}
 
 [ApiController]
 [Route("api/cart")]
@@ -84,6 +46,45 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         return Ok(await BuildCartAsync(userId, ct));
     }
 
+    [HttpPut("items/{id:int}")]
+    public async Task<ActionResult<CartDto>> UpdateItem(
+        int id, UpdateCartItemRequest request, CancellationToken ct)
+    {
+        var userId = currentUser.RequireId();
+        var item = await FindOwnItemAsync(userId, id, ct);
+
+        EnsureStock(item.Perfume, request.Quantity);
+
+        item.Quantity = request.Quantity;
+        await db.SaveChangesAsync(ct);
+
+        return Ok(await BuildCartAsync(userId, ct));
+    }
+
+    [HttpDelete("items/{id:int}")]
+    public async Task<ActionResult<CartDto>> RemoveItem(int id, CancellationToken ct)
+    {
+        var userId = currentUser.RequireId();
+        var item = await FindOwnItemAsync(userId, id, ct);
+
+        db.CartItems.Remove(item);
+        await db.SaveChangesAsync(ct);
+
+        return Ok(await BuildCartAsync(userId, ct));
+    }
+
+    [HttpDelete]
+    public async Task<ActionResult<CartDto>> Clear(CancellationToken ct)
+    {
+        var userId = currentUser.RequireId();
+        var items = await db.CartItems.Where(c => c.UserId == userId).ToListAsync(ct);
+
+        db.CartItems.RemoveRange(items);
+        await db.SaveChangesAsync(ct);
+
+        return Ok(await BuildCartAsync(userId, ct));
+    }
+
     private async Task AddToCartAsync(int userId, int perfumeId, int quantity, CancellationToken ct)
     {
         var perfume = await db.Perfumes
@@ -93,8 +94,6 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         var existing = await db.CartItems
             .FirstOrDefaultAsync(c => c.UserId == userId && c.PerfumeId == perfume.Id, ct);
 
-        // Adding an item already in the cart increases its quantity rather than
-        // violating the unique (UserId, PerfumeId) index.
         var newQuantity = (existing?.Quantity ?? 0) + quantity;
         EnsureStock(perfume, newQuantity);
 
@@ -113,54 +112,15 @@ public class CartController(AppDbContext db, ICurrentUser currentUser) : Control
         }
     }
 
-    [HttpPut("items/{id:int}")]
-    public async Task<ActionResult<CartDto>> UpdateItem(
-        int id, UpdateCartItemRequest request, CancellationToken ct)
+    private async Task<CartItem> FindOwnItemAsync(int userId, int id, CancellationToken ct)
     {
-        var userId = currentUser.RequireId();
-
         var item = await db.CartItems.Include(c => c.Perfume)
             .FirstOrDefaultAsync(c => c.Id == id, ct)
             ?? throw new NotFoundException($"Cart item {id} was not found.");
 
-        if (item.UserId != userId)
-            throw new ForbiddenException("That cart item does not belong to you.");
-
-        EnsureStock(item.Perfume, request.Quantity);
-
-        item.Quantity = request.Quantity;
-        await db.SaveChangesAsync(ct);
-
-        return Ok(await BuildCartAsync(userId, ct));
-    }
-
-    [HttpDelete("items/{id:int}")]
-    public async Task<ActionResult<CartDto>> RemoveItem(int id, CancellationToken ct)
-    {
-        var userId = currentUser.RequireId();
-
-        var item = await db.CartItems.FirstOrDefaultAsync(c => c.Id == id, ct)
-            ?? throw new NotFoundException($"Cart item {id} was not found.");
-
-        if (item.UserId != userId)
-            throw new ForbiddenException("That cart item does not belong to you.");
-
-        db.CartItems.Remove(item);
-        await db.SaveChangesAsync(ct);
-
-        return Ok(await BuildCartAsync(userId, ct));
-    }
-
-    [HttpDelete]
-    public async Task<ActionResult<CartDto>> Clear(CancellationToken ct)
-    {
-        var userId = currentUser.RequireId();
-        var items = await db.CartItems.Where(c => c.UserId == userId).ToListAsync(ct);
-
-        db.CartItems.RemoveRange(items);
-        await db.SaveChangesAsync(ct);
-
-        return Ok(await BuildCartAsync(userId, ct));
+        return item.UserId == userId
+            ? item
+            : throw new ForbiddenException("That cart item does not belong to you.");
     }
 
     private static void EnsureStock(Perfume perfume, int requestedQuantity)

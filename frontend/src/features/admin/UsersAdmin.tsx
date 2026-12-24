@@ -25,7 +25,6 @@ export default function UsersAdmin() {
   const changeRole = useMutation({
     mutationFn: ({ user, role }: { user: UserListItem; role: Role }) =>
       api.put(`/users/${user.id}/role`, { role }),
-    // Roles travel inside the login token, so an open session keeps the old one.
     onSuccess: (_, { user, role }) =>
       toast.success(`${user.fullName} is now ${role === 'Admin' ? 'an admin' : 'a customer'}`, {
         description: 'It takes effect the next time they log in.',

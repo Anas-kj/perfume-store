@@ -21,8 +21,6 @@ public class PerfumesController(AppDbContext db) : ControllerBase
     {
         var q = db.Perfumes.AsNoTracking().AsQueryable();
 
-        // Soft-deleted perfumes are hidden from the storefront. Only an admin may ask
-        // for them, so the flag is ignored for everyone else rather than trusted.
         var isAdmin = User.IsInRole(nameof(UserRole.Admin));
         if (!(query.IncludeInactive && isAdmin))
             q = q.Where(p => p.IsActive);
@@ -135,10 +133,6 @@ public class PerfumesController(AppDbContext db) : ControllerBase
         return Ok(await ReloadAsync(id, ct));
     }
 
-    /// <summary>
-    /// Soft delete. Existing <see cref="OrderItem"/> rows reference this perfume, so the row
-    /// is deactivated rather than removed and order history stays intact.
-    /// </summary>
     [HttpDelete("{id:int}")]
     [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
@@ -148,7 +142,6 @@ public class PerfumesController(AppDbContext db) : ControllerBase
 
         perfume.IsActive = false;
 
-        // Drop it from everyone's cart so nobody checks out a discontinued product.
         var staleCartItems = await db.CartItems.Where(c => c.PerfumeId == id).ToListAsync(ct);
         db.CartItems.RemoveRange(staleCartItems);
 
@@ -171,8 +164,6 @@ public class PerfumesController(AppDbContext db) : ControllerBase
             throw new DomainValidationException("categoryId", "That category does not exist.");
     }
 
-    /// <summary>Two perfumes may legitimately share a name across brands, so a numeric
-    /// suffix is appended rather than rejecting the request.</summary>
     private async Task<string> UniqueSlugAsync(string name, int? excludeId, CancellationToken ct)
     {
         var baseSlug = Slugger.Slugify(name);

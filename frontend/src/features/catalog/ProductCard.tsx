@@ -46,7 +46,6 @@ export function ProductCard({ perfume }: { perfume: Perfume }) {
           {CONCENTRATION_LABELS[perfume.concentration]} · {perfume.volumeMl} ml
         </span>
         <h3 className="font-display text-card font-semibold">
-          {/* The stretched link makes the whole card clickable without nesting buttons in it. */}
           <Link to={`/perfumes/${perfume.slug}`} className="after:absolute after:inset-0">
             {perfume.name}
           </Link>

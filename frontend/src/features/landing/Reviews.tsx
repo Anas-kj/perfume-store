@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { useTopReviews } from '../../features/catalog/api'
-import { SectionHeading } from '../ui/SectionHeading'
-import { StarRating } from '../ui/StarRating'
+import { useTopReviews } from '../catalog/api'
+import { SectionHeading } from '../../components/ui/SectionHeading'
+import { StarRating } from '../../components/ui/StarRating'
 
 export function Reviews() {
   const reviews = useTopReviews()

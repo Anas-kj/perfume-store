@@ -1,6 +1,5 @@
 import type { OrderStatus } from '../../types/api'
 
-/** Mirrors the state machine in the API's OrderService, which has the final say. */
 export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
   Pending: ['Paid', 'Cancelled'],
   Paid: ['Shipped', 'Cancelled'],
@@ -9,7 +8,6 @@ export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
   Cancelled: [],
 }
 
-/** Neighbouring slices of the donut stay distinct under common colour-vision deficiencies. */
 export const STATUS_COLORS: Record<OrderStatus, string> = {
   Pending: '#C08A1E',
   Paid: '#6B4A9E',

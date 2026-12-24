@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PerfumeStore.Api.Common.Paging;
 
 namespace PerfumeStore.Api.Common.Paging;
 

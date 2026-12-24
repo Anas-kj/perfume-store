@@ -96,20 +96,13 @@ public class BrandsController(AppDbContext db) : ControllerBase
             .AnyAsync(b => b.Slug == slug && (excludeId == null || b.Id != excludeId), ct);
 
         if (taken)
-            throw new ConflictException("A brand with that name already exists.")
-            {
-                Errors = new Dictionary<string, string[]>
-                {
-                    ["name"] = ["A brand with that name already exists."]
-                }
-            };
+            throw new ConflictException("name", "A brand with that name already exists.");
     }
 
     private async Task<BrandDto> ReloadAsync(int id, CancellationToken ct)
         => await db.Brands.AsNoTracking().Where(b => b.Id == id)
             .Select(Projection).FirstAsync(ct);
 
-    // Expression (not a method) so EF Core can translate it into SQL.
     private static readonly Expression<Func<Brand, BrandDto>> Projection = b => new BrandDto
     {
         Id = b.Id,

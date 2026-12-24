@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,18 +8,6 @@ using PerfumeStore.Api.Domain;
 using PerfumeStore.Api.Features.Auth;
 
 namespace PerfumeStore.Api.Features.Users;
-
-public class UpdateRoleRequest
-{
-    [Required(ErrorMessage = "Role is required.")]
-    public string Role { get; set; } = null!;
-}
-
-public class UserListItemDto : UserDto
-{
-    public int OrderCount { get; init; }
-    public decimal TotalSpent { get; init; }
-}
 
 [ApiController]
 [Route("api/users")]
@@ -69,7 +56,6 @@ public class UsersController(AppDbContext db, ICurrentUser currentUser) : Contro
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct)
             ?? throw new NotFoundException($"User {id} was not found.");
 
-        // Guard against an admin removing their own access and locking the team out.
         if (user.Id == currentUser.Id && role != UserRole.Admin)
             throw new DomainValidationException("role", "You cannot remove your own admin role.");
 
@@ -90,7 +76,6 @@ public class UsersController(AppDbContext db, ICurrentUser currentUser) : Contro
         if (user.Id == currentUser.Id)
             throw new DomainValidationException("You cannot delete your own account.");
 
-        // Orders restrict user deletes, so refuse rather than orphan sales history.
         if (user.Orders.Count > 0)
         {
             throw new ConflictException(

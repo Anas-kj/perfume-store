@@ -55,7 +55,6 @@ const reviewsQuery = (perfumeId: number) => ({
 
 export const useReviews = (perfumeId: number) => useQuery(reviewsQuery(perfumeId))
 
-/** The latest review of each of the highest-rated perfumes. */
 export function useTopReviews() {
   const rated = usePerfumes({ sort: 'rating', pageSize: 4 }).data?.items ?? []
   const perfumes = rated.filter((perfume) => perfume.reviewCount > 0)
@@ -70,7 +69,6 @@ function useReviewMutation<T>(send: (input: T) => Promise<unknown>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: send,
-    // Not awaited: the refresh can unmount the caller, which would drop its own onSuccess.
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['reviews'] })
       void queryClient.invalidateQueries({ queryKey: ['perfumes'] })
@@ -88,7 +86,6 @@ export const useDeleteReview = () =>
 
 export type CatalogResource = 'perfumes' | 'brands' | 'categories'
 
-/** Perfume lists show brand and category names (and vice versa counts), so all refresh together. */
 function useCatalogMutation<T>(send: (input: T) => Promise<unknown>) {
   const queryClient = useQueryClient()
   return useMutation({

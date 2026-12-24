@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { usePerfumes } from '../../features/catalog/api'
-import { ProductCard, ProductCardSkeleton } from '../../features/catalog/ProductCard'
-import { ErrorState } from '../ui/Feedback'
-import { SectionHeading } from '../ui/SectionHeading'
+import { usePerfumes } from '../catalog/api'
+import { ProductCard, ProductCardSkeleton } from '../catalog/ProductCard'
+import { ErrorState } from '../../components/ui/Feedback'
+import { SectionHeading } from '../../components/ui/SectionHeading'
 
 const COUNT = 4
 
