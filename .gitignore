@@ -37,3 +37,8 @@ Thumbs.db
 *.db
 *.db-shm
 *.db-wal
+
+# ---- Playwright ----
+test-results/
+playwright-report/
+dist-e2e/

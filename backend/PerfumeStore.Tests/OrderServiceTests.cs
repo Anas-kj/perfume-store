@@ -4,13 +4,11 @@ using PerfumeStore.Api.Common.Errors;
 using PerfumeStore.Api.Data;
 using PerfumeStore.Api.Domain;
 using PerfumeStore.Api.Features.Orders;
-using Xunit;
 
 namespace PerfumeStore.Tests;
 
 public class OrderServiceTests : IDisposable
 {
-    // A connection per test keeps the database isolated and exercises real transactions.
     private readonly SqliteConnection connection = new("Data Source=:memory:");
     private readonly SqliteAppDbContext db;
     private readonly OrderService orders;
