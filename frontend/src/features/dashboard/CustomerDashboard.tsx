@@ -30,7 +30,7 @@ export default function CustomerDashboard() {
           { label: 'In your cart', value: data.cartCount },
         ]}
       />
-      <Panel title="Your spending" subtitle="Last six months, in RM. Cancelled orders are left out.">
+      <Panel title="Your spending" subtitle="Last six months, in RM. Unpaid and cancelled orders are left out.">
         <MonthlyChart kind="line" points={data.spendByMonth} />
       </Panel>
       <section className="flex flex-col gap-4">

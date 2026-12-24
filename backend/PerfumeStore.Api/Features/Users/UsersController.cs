@@ -29,7 +29,10 @@ public class UsersController(AppDbContext db, ICurrentUser currentUser) : Contro
                 CreatedAt = u.CreatedAt,
                 OrderCount = u.Orders.Count,
                 TotalSpent = u.Orders
-                    .Where(o => o.Status != OrderStatus.Cancelled)
+                    .Where(o =>
+                        o.Status == OrderStatus.Paid ||
+                        o.Status == OrderStatus.Shipped ||
+                        o.Status == OrderStatus.Delivered)
                     .Sum(o => (decimal?)o.Total) ?? 0m
             })
             .ToListAsync(ct);

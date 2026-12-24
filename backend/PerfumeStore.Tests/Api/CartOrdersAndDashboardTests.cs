@@ -136,6 +136,45 @@ public class CartOrdersAndDashboardTests(StoreApi api) : IClassFixture<StoreApi>
         Assert.Equal(0, personal.GetProperty("totalOrders").GetInt32());
     }
 
+    [Fact]
+    public async Task OrdersCountAsRevenueOnlyWhilePaid()
+    {
+        var admin = await api.AdminAsync();
+        var customer = await api.NewCustomerAsync();
+        var me = await (await customer.GetAsync("/api/auth/me")).JsonAsync();
+        var userId = me.GetProperty("id").GetInt32();
+        var before = await RevenueAsync(admin);
+        var perfume = await PerfumeAsync(customer, "gypsy-water");
+        await AddAsync(customer, perfume.GetProperty("id").GetInt32(), 1);
+
+        var order = await (await customer.PostAsJsonAsync("/api/orders", Address)).JsonAsync();
+        var url = $"/api/orders/{order.GetProperty("id").GetInt32()}/status";
+        var total = order.GetProperty("total").GetDecimal();
+        await AssertCountedAsync(0);
+
+        foreach (var (status, counted) in new[] { ("Paid", total), ("Cancelled", 0m) })
+        {
+            var updated = await admin.PutAsJsonAsync(url, new { status });
+            Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+            await AssertCountedAsync(counted);
+        }
+
+        async Task AssertCountedAsync(decimal expected)
+        {
+            var personal = await (await customer.GetAsync("/api/dashboard/customer")).JsonAsync();
+            var users = await (await admin.GetAsync("/api/users")).JsonAsync();
+            var listed = users.EnumerateArray().Single(u => u.GetProperty("id").GetInt32() == userId);
+
+            Assert.Equal(before + expected, await RevenueAsync(admin));
+            Assert.Equal(expected, personal.GetProperty("totalSpent").GetDecimal());
+            Assert.Equal(expected, listed.GetProperty("totalSpent").GetDecimal());
+        }
+    }
+
+    private static async Task<decimal> RevenueAsync(HttpClient admin)
+        => (await (await admin.GetAsync("/api/dashboard/admin")).JsonAsync())
+            .GetProperty("revenueAllTime").GetDecimal();
+
     private static Task<HttpResponseMessage> AddAsync(HttpClient client, int perfumeId, int quantity)
         => client.PostAsJsonAsync("/api/cart/items", new { perfumeId, quantity });
 
