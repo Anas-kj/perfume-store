@@ -15,7 +15,8 @@ sales on a dashboard.
 ## Quick start
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
-[Node.js](https://nodejs.org) 22.12 or newer. There is no database to install.
+[Node.js](https://nodejs.org) 22.12 or newer. There is no database to install: the first start
+creates one and fills it with sample data.
 
 ```bash
 git clone https://github.com/Anas-kj/perfume-store.git
@@ -37,7 +38,8 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API's test page is at <http://localhost:5282/swagger>.
+Open <http://localhost:5173> and log in with one of the sample accounts. The API's test page is
+at <http://localhost:5282/swagger>.
 
 | Role | Email | Password |
 |---|---|---|
@@ -46,6 +48,73 @@ Open <http://localhost:5173>. The API's test page is at <http://localhost:5282/s
 | Customer | `omar@example.com` | `Customer123!` |
 
 If something does not work, see the full [setup guide](docs/SETUP.md).
+
+## Database setup and sample data
+
+**Seeding is automatic.** Each time the API starts, it creates any missing tables. If there are no
+perfumes yet, it also adds the sample data, so there is no script to run:
+
+| Data | Amount | Where to see it |
+|---|---|---|
+| Users | 3: one admin, two customers | Admin area, Users |
+| Brands and categories | 5 of each | Catalogue filters |
+| Perfumes | 26, with prices, stock and pictures | Home page and catalogue |
+| Reviews | 6 | Perfume pages |
+| Orders | 15 over six months, in every status | Admin dashboard and orders, customers' order history |
+
+The admin account shows the most: dashboard charts, users, orders and the catalogue.
+
+### Option 1: SQLite (default)
+
+Nothing to set up. The database is the file `backend/PerfumeStore.Api/perfumestore.db`.
+
+### Option 2: SQL Server
+
+1. Install [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads), or
+   start one with Docker:
+
+   ```bash
+   docker run -d --name perfume-sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Choose-A-Password1 mcr.microsoft.com/mssql/server:2022-latest
+   ```
+
+2. Tell the API to use it:
+
+   ```bash
+   cd backend/PerfumeStore.Api
+   dotnet user-secrets set "Database:Provider" "SqlServer"
+   ```
+
+   Then run **one** of these. For Docker:
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=localhost,1433;Database=PerfumeStore;User Id=sa;Password=Choose-A-Password1;TrustServerCertificate=True"
+   ```
+
+   For SQL Server Express on Windows:
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:SqlServer" "Server=localhost\SQLEXPRESS;Database=PerfumeStore;Trusted_Connection=True;TrustServerCertificate=True"
+   ```
+
+3. Start the API as in the quick start. It creates the `PerfumeStore` database and adds the same
+   sample data.
+
+To go back to SQLite, run `dotnet user-secrets remove "Database:Provider"` in the same folder.
+
+### Reset and seed again
+
+This erases everything in the store's database. Stop the API, then:
+
+- **SQLite:** delete `perfumestore.db` in `backend/PerfumeStore.Api`, and the `-shm` and `-wal`
+  files next to it if present.
+- **SQL Server:** run `DROP DATABASE PerfumeStore;` in SQL Server Management Studio, or with
+  Docker:
+
+  ```bash
+  docker exec perfume-sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Choose-A-Password1 -Q "DROP DATABASE PerfumeStore"
+  ```
+
+Start the API again and the sample data is back.
 
 ## Documentation
 
